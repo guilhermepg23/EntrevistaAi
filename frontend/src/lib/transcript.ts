@@ -26,6 +26,7 @@ export function transcriptToChatItems(transcript: TranscriptItem[]): ChatItem[] 
           star: t.star ?? [],
           interviewFinalizada: true,
         },
+        integridade: t.integridade,
       });
     } else if (t.respostaTexto !== null) {
       // Teste de empresa: o transcript traz a resposta, mas sem avaliação.

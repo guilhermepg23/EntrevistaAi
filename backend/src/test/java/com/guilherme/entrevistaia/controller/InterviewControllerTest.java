@@ -23,6 +23,7 @@ import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.UUID;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.ArgumentMatchers.isNull;
@@ -233,7 +234,7 @@ class InterviewControllerTest {
         answer.setGaps(List.of("gap"));
         answer.setNivelDominio(NivelDominio.INTERMEDIARIO);
 
-        when(interviewService.submitAnswer(eq(questionId), eq(user), eq("minha resposta")))
+        when(interviewService.submitAnswer(eq(questionId), eq(user), eq("minha resposta"), isNull()))
             .thenReturn(answer);
 
         mockMvc.perform(post("/interviews/questions/{id}/answer", questionId)
@@ -245,6 +246,50 @@ class InterviewControllerTest {
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.nota").value(8))
             .andExpect(jsonPath("$.nivelDominio").value("INTERMEDIARIO"));
+    }
+
+    @Test
+    void submitAnswer_deveRepassarOsSinaisDeIntegridade() throws Exception {
+        UUID questionId = UUID.randomUUID();
+        Interview interview = novaInterview(UUID.randomUUID(), InterviewStatus.EM_ANDAMENTO, 5);
+        Question question = new Question();
+        question.setId(questionId);
+        question.setInterview(interview);
+        question.setOrdem(1);
+        Answer answer = new Answer();
+        answer.setId(UUID.randomUUID());
+        answer.setQuestion(question);
+        answer.setNota(8);
+        answer.setNivelDominio(NivelDominio.INTERMEDIARIO);
+        org.mockito.ArgumentCaptor<SinaisIntegridade> sinais = org.mockito.ArgumentCaptor.forClass(SinaisIntegridade.class);
+        when(interviewService.submitAnswer(eq(questionId), eq(user), eq("minha resposta"), sinais.capture()))
+            .thenReturn(answer);
+
+        mockMvc.perform(post("/interviews/questions/{id}/answer", questionId)
+                .with(authentication(auth()))
+                .contentType("application/json")
+                .content("""
+                    {"resposta": "minha resposta",
+                     "integridade": {"colagensBloqueadas": 2, "saidasAba": 3, "segundosFora": 40, "segundosResposta": 120}}
+                    """))
+            .andExpect(status().isOk());
+
+        assertThat(sinais.getValue().getColagensBloqueadas()).isEqualTo(2);
+        assertThat(sinais.getValue().getSaidasAba()).isEqualTo(3);
+        assertThat(sinais.getValue().getSegundosFora()).isEqualTo(40);
+        assertThat(sinais.getValue().getSegundosResposta()).isEqualTo(120);
+    }
+
+    @Test
+    void submitAnswer_deveRetornar400QuandoSinalDeIntegridadeNegativo() throws Exception {
+        mockMvc.perform(post("/interviews/questions/{id}/answer", UUID.randomUUID())
+                .with(authentication(auth()))
+                .contentType("application/json")
+                .content("""
+                    {"resposta": "minha resposta", "integridade": {"saidasAba": -1}}
+                    """))
+            .andExpect(status().isBadRequest())
+            .andExpect(jsonPath("$.errorCode").value("VALIDATION_ERROR"));
     }
 
     @Test
@@ -263,7 +308,7 @@ class InterviewControllerTest {
     void submitAnswer_deveRetornar409QuandoPerguntaJaRespondida() throws Exception {
         UUID questionId = UUID.randomUUID();
         UUID interviewId = UUID.randomUUID();
-        when(interviewService.submitAnswer(eq(questionId), eq(user), any()))
+        when(interviewService.submitAnswer(eq(questionId), eq(user), any(), any()))
             .thenThrow(new InvalidInterviewStateException(interviewId, "PERGUNTA_JA_RESPONDIDA", "submitAnswer"));
 
         mockMvc.perform(post("/interviews/questions/{id}/answer", questionId)

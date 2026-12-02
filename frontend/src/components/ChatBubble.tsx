@@ -1,6 +1,7 @@
 import type { ChatItem } from '../types/interview';
 import { dificuldadeLabel } from '../labels';
 import { FeedbackBadge } from './FeedbackBadge';
+import { IntegridadeResposta } from './IntegridadeResposta';
 
 export function IaAvatar() {
   return (
@@ -51,6 +52,7 @@ export function ChatBubble({ item }: { item: ChatItem }) {
       <CandidatoAvatar />
       <div className="bubble-content">
         <p>{item.texto}</p>
+        {item.integridade && <IntegridadeResposta sinais={item.integridade} />}
         {item.feedback && <FeedbackBadge feedback={item.feedback} />}
         {!item.feedback && item.enviada && <p className="resposta-enviada">✓ Resposta enviada</p>}
       </div>

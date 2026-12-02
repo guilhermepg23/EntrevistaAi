@@ -202,4 +202,38 @@ describe('AnswerInput', () => {
       expect(screen.getByPlaceholderText(PLACEHOLDER)).toHaveValue('');
     });
   });
+
+  describe('teste de empresa (protegido)', () => {
+    afterEach(() => { sessionStorage.clear(); });
+
+    it('bloqueia colar, avisa e manda as tentativas junto da resposta', async () => {
+      const user = userEvent.setup();
+      const onSubmit = vi.fn();
+      render(<AnswerInput questionId="q-cola" disabled={false} protegido onSubmit={onSubmit} />);
+
+      const textarea = screen.getByPlaceholderText(PLACEHOLDER);
+      await user.click(textarea);
+      await user.paste('resposta pronta do ChatGPT');
+
+      expect(textarea).toHaveValue('');
+      expect(screen.getByRole('alert')).toHaveTextContent('Colar texto está desativado');
+
+      await user.type(textarea, 'minha resposta{Enter}');
+      expect(onSubmit).toHaveBeenCalledWith('minha resposta', expect.objectContaining({ colagensBloqueadas: 1, saidasAba: 0 }));
+    });
+
+    it('no treino colar funciona e não manda sinais', async () => {
+      const user = userEvent.setup();
+      const onSubmit = vi.fn();
+      render(<AnswerInput questionId="q-treino" disabled={false} onSubmit={onSubmit} />);
+
+      const textarea = screen.getByPlaceholderText(PLACEHOLDER);
+      await user.click(textarea);
+      await user.paste('trecho colado');
+      expect(textarea).toHaveValue('trecho colado');
+
+      await user.type(textarea, '{Enter}');
+      expect(onSubmit).toHaveBeenCalledWith('trecho colado');
+    });
+  });
 });

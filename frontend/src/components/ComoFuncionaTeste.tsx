@@ -31,6 +31,11 @@ export function ComoFuncionaTeste({ totalPerguntas, aberto = false }: { totalPer
           pelo microfone e revise o texto antes de enviar.
         </li>
         <li>
+          <strong>Sem colar, sem sair da aba.</strong> Colar texto no campo de resposta fica
+          desativado, e a empresa vê quantas vezes você saiu da aba ou da janela do teste, e por
+          quanto tempo, em cada resposta.
+        </li>
+        <li>
           <strong>O resultado é da empresa.</strong> Ela vê suas respostas e a avaliação da IA.
           Você não vê nota nem feedback, como acontece nos treinos.
         </li>

@@ -83,6 +83,31 @@ describe('CandidateResultPage', () => {
     expect(screen.queryByText('Uma máquina virtual.')).not.toBeInTheDocument();
   });
 
+  it('mostra os sinais de integridade no topo e em cada resposta', async () => {
+    vi.mocked(assessmentApi.result).mockResolvedValue(makeResult({
+      transcricao: [
+        makeItem({ integridade: { colagensBloqueadas: 2, saidasAba: 1, segundosFora: 40, segundosResposta: 125 } }),
+        makeItem({ id: 'q-2', ordem: 2, pergunta: 'E o GC?', respostaTexto: 'Coleta lixo.',
+          integridade: { colagensBloqueadas: 0, saidasAba: 0, segundosFora: 0, segundosResposta: 60 } }),
+      ],
+    }));
+    render();
+
+    const quadro = await screen.findByRole('region', { name: 'Integridade' });
+    expect(quadro).toHaveTextContent('1 de 2 respostas com alerta');
+    expect(quadro).toHaveTextContent('2 tentativas de colar (bloqueadas) e 1 saída da aba (40 s fora)');
+    expect(screen.getByText(/Tentou colar 2 vezes · Saiu da aba 1 vez \(40 s fora\) · Respondeu em 2 min 5 s/)).toBeInTheDocument();
+    expect(screen.getByText('Sem colar e sem sair da aba · Respondeu em 1 min')).toBeInTheDocument();
+  });
+
+  it('sem sinais medidos (teste antigo), não mostra o quadro de integridade', async () => {
+    vi.mocked(assessmentApi.result).mockResolvedValue(makeResult());
+    render();
+
+    await screen.findByRole('heading', { name: 'Ana Souza' });
+    expect(screen.queryByRole('region', { name: 'Integridade' })).not.toBeInTheDocument();
+  });
+
   it('mostra o erro da API', async () => {
     vi.mocked(assessmentApi.result).mockRejectedValue(new Error('Resultado não encontrado neste teste.'));
     render();

@@ -90,3 +90,14 @@ Itens que dá para desenvolver sem LGPD e sem email, com o esforço estimado:
 - **Verificação:** back com 304 testes (Docker ligado, 0 pulados, V12 aplicada num Postgres vazio), front com 355, build ok. Testado contra a OpenAI real num backend local na 8081, com 5 respostas de qualidades diferentes. Isso levou a 2 ajustes de prompt: a resposta modelo recontava a história do candidato, e o relatório dava "aprovado com ressalvas" com nota 4 (agora a recomendação segue a nota). Não visto no navegador.
 
 **Publicado como v1.5.0 em 2026-11-27** (tag `v1.5.0`), junto com o link "Página inicial" no login e no cadastro, depois de o usuário testar em produção.
+
+### Item 9: sinais de integridade no teste, implementado em 2026-12-02
+
+**Decisões do usuário:** só no teste de empresa (no treino o candidato só engana a si mesmo); colar é bloqueado **e** registrado.
+
+- **Limite honesto:** o navegador não impede a cola por completo (outra aba, outro aparelho). Por isso são três camadas: bloquear o colar, registrar sinais e avisar o candidato antes, o que já inibe.
+- **Banco (V13):** `answers.colagens_bloqueadas`, `saidas_aba`, `segundos_fora`, `segundos_resposta`, todos nullable (null = não medido: treino ou resposta anterior).
+- **API:** `POST .../answer` aceita `integridade` (opcional, `@Min(0)`, ignorado no treino). A transcrição do resultado do candidato (`GET /assessments/{id}/results/{interviewId}`) traz `integridade` por resposta; a lista de resultados traz `respostasComAlerta`. O candidato nunca recebe os sinais.
+- **Front:** `hooks/useSinaisIntegridade` (blur/focus e `visibilitychange`, saídas abaixo de 500 ms ignoradas, rascunho no sessionStorage para o F5 não zerar; recarregar com a pergunta aberta conta 1 saída). `AnswerInput` com `protegido` bloqueia colar e arrastar e mostra o aviso. Avisos no banner do teste e no "Como funciona o teste". Recrutador: quadro "Integridade" no topo do resultado, linha em cada resposta e "⚠ N respostas com sinal de cola" na lista.
+- **Fora desta versão:** velocidade de digitação (a resposta por voz chega toda de uma vez e daria falso alarme) e câmera/tela cheia.
+- **Verificação:** back 310 (5 pulados, Docker desligado, então a V13 não rodou num Postgres), front 368, build ok. Não visto no navegador.

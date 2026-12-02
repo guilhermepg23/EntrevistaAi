@@ -1,6 +1,6 @@
 import { useState, useCallback } from 'react';
 import { interviewApi } from '../api/interviewApi';
-import type { ChatItem, Question } from '../types/interview';
+import type { ChatItem, Question, SinaisIntegridade } from '../types/interview';
 import { transcriptToChatItems } from '../lib/transcript';
 
 type Status = 'idle' | 'loading-question' | 'waiting-answer' | 'evaluating' | 'finished' | 'error';
@@ -15,7 +15,7 @@ export function useInterview(interviewId: string) {
   // ação (senão retry sempre buscava pergunta nova, pulando a que falhou ao
   // enviar resposta e queimando uma pergunta do orçamento da entrevista à toa).
   const [failedAction, setFailedAction] = useState<FailedAction>(null);
-  const [pendingAnswer, setPendingAnswer] = useState<string | null>(null);
+  const [pendingAnswer, setPendingAnswer] = useState<{ texto: string; integridade?: SinaisIntegridade } | null>(null);
   // Texto da pergunta ainda sendo "digitada" pela IA — só existe durante
   // status 'loading-question' com streaming ativo; vira null assim que o
   // evento "done" chega e a pergunta de verdade entra em chatItems.
@@ -44,13 +44,13 @@ export function useInterview(interviewId: string) {
   // Faz a chamada de rede e atualiza o feedback no ÚLTIMO item do chat — não
   // adiciona um novo item, pra poder ser chamada de novo no retry sem duplicar
   // a bolha de resposta do usuário.
-  const sendAnswer = useCallback(async (questionId: string, texto: string) => {
+  const sendAnswer = useCallback(async (questionId: string, texto: string, integridade?: SinaisIntegridade) => {
     setStatus('evaluating');
     setErrorMessage(null);
     setFailedAction(null);
 
     try {
-      const feedback = await interviewApi.submitAnswer(questionId, texto);
+      const feedback = await interviewApi.submitAnswer(questionId, texto, integridade);
       setPendingAnswer(null);
 
       // Teste de empresa: não há avaliação pra mostrar, só que a resposta foi.
@@ -71,23 +71,23 @@ export function useInterview(interviewId: string) {
     } catch (err) {
       setStatus('error');
       setFailedAction('answer');
-      setPendingAnswer(texto);
+      setPendingAnswer({ texto, integridade });
       setErrorMessage(err instanceof Error ? err.message : 'Erro ao avaliar resposta');
     }
   }, [loadNextQuestion]);
 
-  const submitAnswer = useCallback(async (texto: string) => {
+  const submitAnswer = useCallback(async (texto: string, integridade?: SinaisIntegridade) => {
     if (!currentQuestion) return;
 
     // Mostra a resposta do usuário imediatamente (otimista)
     setChatItems(prev => [...prev, { tipo: 'resposta', texto }]);
-    await sendAnswer(currentQuestion.id, texto);
+    await sendAnswer(currentQuestion.id, texto, integridade);
   }, [currentQuestion, sendAnswer]);
 
   // Handler único do botão "Tentar novamente": refaz o que de fato falhou.
   const retry = useCallback(() => {
     if (failedAction === 'answer' && currentQuestion && pendingAnswer !== null) {
-      sendAnswer(currentQuestion.id, pendingAnswer);
+      sendAnswer(currentQuestion.id, pendingAnswer.texto, pendingAnswer.integridade);
     } else {
       loadNextQuestion();
     }

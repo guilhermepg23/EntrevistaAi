@@ -233,6 +233,13 @@ public class InterviewService {
     // da pergunta (question.getInterview()).
     @Transactional
     public Answer submitAnswer(UUID questionId, User user, String respostaTexto) {
+        return submitAnswer(questionId, user, respostaTexto, null);
+    }
+
+    // `integridade`: sinais medidos no navegador (ver SinaisIntegridade). Só são
+    // guardados em teste de empresa; no treino o candidato só engana a si mesmo.
+    @Transactional
+    public Answer submitAnswer(UUID questionId, User user, String respostaTexto, SinaisIntegridade integridade) {
         Question question = questionRepository.findById(questionId)
             .orElseThrow(() -> new QuestionNotFoundException(questionId));
 
@@ -261,6 +268,7 @@ public class InterviewService {
         answer.setNivelDominio(result.nivelDominio());
         answer.setRespostaModelo(result.respostaModelo());
         answer.setStar(new ArrayList<>(result.star() == null ? List.of() : result.star()));
+        if (interview.deConvite()) answer.setIntegridade(integridade);
         answer.setCriadoEm(OffsetDateTime.now());
         answerRepository.save(answer);
 

@@ -302,6 +302,40 @@ class InterviewServiceTest {
     }
 
     @Test
+    void submitAnswer_testeDeEmpresaGuardaOsSinaisDeIntegridade() {
+        Interview interview = novaInterview(InterviewStatus.EM_ANDAMENTO, 3);
+        interview.setOrigem(OrigemEntrevista.CONVITE);
+        Question question = new Question();
+        question.setId(UUID.randomUUID());
+        question.setInterview(interview);
+        question.setOrdem(1);
+        when(questionRepository.findById(question.getId())).thenReturn(Optional.of(question));
+        when(answerEvaluator.evaluate(question, "minha resposta"))
+            .thenReturn(new AiEvaluationResult(7, "ok", List.of(), List.of(), NivelDominio.INTERMEDIARIO, "modelo"));
+
+        Answer answer = service.submitAnswer(question.getId(), owner, "minha resposta", new SinaisIntegridade(1, 2, 30, 90));
+
+        assertThat(answer.getIntegridade().getColagensBloqueadas()).isEqualTo(1);
+        assertThat(answer.getIntegridade().getSaidasAba()).isEqualTo(2);
+    }
+
+    @Test
+    void submitAnswer_treinoIgnoraOsSinaisDeIntegridade() {
+        Interview interview = novaInterview(InterviewStatus.EM_ANDAMENTO, 3);
+        Question question = new Question();
+        question.setId(UUID.randomUUID());
+        question.setInterview(interview);
+        question.setOrdem(1);
+        when(questionRepository.findById(question.getId())).thenReturn(Optional.of(question));
+        when(answerEvaluator.evaluate(question, "minha resposta"))
+            .thenReturn(new AiEvaluationResult(7, "ok", List.of(), List.of(), NivelDominio.INTERMEDIARIO, "modelo"));
+
+        Answer answer = service.submitAnswer(question.getId(), owner, "minha resposta", new SinaisIntegridade(1, 2, 30, 90));
+
+        assertThat(answer.getIntegridade()).isNull();
+    }
+
+    @Test
     void gerarRelatorioDeConvite_deveGerarSoParaTesteDeEmpresaFinalizado() {
         Interview treino = novaInterview(InterviewStatus.FINALIZADA, 1);
         when(interviewRepository.findById(treino.getId())).thenReturn(Optional.of(treino));

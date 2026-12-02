@@ -127,7 +127,8 @@ export function InterviewChat({
           {interview?.tituloTeste && <strong>{interview.tituloTeste}</strong>}
           <p>
             Suas respostas vão direto para a empresa. Neste teste você não vê nota nem
-            avaliação, e ele não pode ser refeito.
+            avaliação, e ele não pode ser refeito. Colar texto está desativado, e a empresa
+            vê quantas vezes você saiu desta aba durante cada resposta.
           </p>
         </div>
       )}
@@ -194,6 +195,7 @@ export function InterviewChat({
           key={currentQuestion?.id}
           questionId={currentQuestion?.id}
           disabled={status !== 'waiting-answer'}
+          protegido={testeEmpresa}
           onSubmit={submitAnswer}
         />
       )}

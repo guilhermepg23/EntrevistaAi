@@ -131,6 +131,8 @@ export interface TranscriptItem {
   nivelDominio: NivelDominio | null;
   respostaModelo: string | null;
   star?: StarEtapa[];
+  // Só no resultado de teste de empresa, para o recrutador; null quando não medido.
+  integridade?: SinaisIntegridade | null;
 }
 
 // Devolvido por POST e GET /interviews/{id}/resume — leitura do currículo
@@ -338,6 +340,8 @@ export interface AssessmentResult {
   notaGeral: number | null;
   recomendacao: Recomendacao | null;
   nivelPercebido: NivelPercebido | null;
+  // Respostas com tentativa de colar ou saída da aba (ver SinaisIntegridade).
+  respostasComAlerta?: number;
 }
 
 // GET /assessments/{id}/results/{interviewId} — o resultado completo de um
@@ -390,4 +394,13 @@ export interface CandidateAssessmentInvite {
 // `enviada` sem feedback = resposta de teste de empresa (avaliação oculta).
 export type ChatItem =
   | { tipo: 'pergunta'; question: Question }
-  | { tipo: 'resposta'; texto: string; feedback?: AnswerFeedback; enviada?: boolean };
+  | { tipo: 'resposta'; texto: string; feedback?: AnswerFeedback; enviada?: boolean; integridade?: SinaisIntegridade | null };
+
+// Sinais de integridade de uma resposta de teste de empresa, medidos no
+// navegador do candidato (ver hooks/useSinaisIntegridade). São indícios, não prova.
+export interface SinaisIntegridade {
+  colagensBloqueadas: number | null;
+  saidasAba: number | null;
+  segundosFora: number | null;
+  segundosResposta: number | null;
+}

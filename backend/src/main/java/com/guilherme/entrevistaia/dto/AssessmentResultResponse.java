@@ -1,8 +1,10 @@
 package com.guilherme.entrevistaia.dto;
 
+import com.guilherme.entrevistaia.entity.Answer;
 import com.guilherme.entrevistaia.entity.AssessmentInvite;
 import com.guilherme.entrevistaia.entity.FeedbackReport;
 import com.guilherme.entrevistaia.entity.Interview;
+import com.guilherme.entrevistaia.entity.SinaisIntegridade;
 
 import java.time.OffsetDateTime;
 import java.util.UUID;
@@ -24,7 +26,10 @@ public record AssessmentResultResponse(
     int totalPerguntas,
     Integer notaGeral,
     String recomendacao,
-    String nivelPercebido
+    String nivelPercebido,
+    // Quantas respostas tiveram tentativa de colar ou saída da aba (ver
+    // SinaisIntegridade). 0 também para respostas sem sinais medidos.
+    int respostasComAlerta
 ) {
     // invite: aceito e com a entrevista ainda existente (getInterview() != null).
     public static AssessmentResultResponse from(AssessmentInvite invite) {
@@ -37,7 +42,18 @@ public record AssessmentResultResponse(
             respondidas, interview.getTotalPerguntas(),
             report != null ? report.getNotaGeral() : null,
             report != null ? report.getRecomendacao().name() : null,
-            report != null ? report.getNivelPercebido().name() : null
+            report != null ? report.getNivelPercebido().name() : null,
+            (int) interview.getQuestions().stream().filter(q -> temAlerta(q.getAnswer())).count()
         );
+    }
+
+    static boolean temAlerta(Answer answer) {
+        if (answer == null || answer.getIntegridade() == null) return false;
+        SinaisIntegridade s = answer.getIntegridade();
+        return positivo(s.getColagensBloqueadas()) || positivo(s.getSaidasAba());
+    }
+
+    private static boolean positivo(Integer n) {
+        return n != null && n > 0;
     }
 }

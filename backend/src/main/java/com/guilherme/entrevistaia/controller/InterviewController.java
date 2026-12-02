@@ -145,7 +145,8 @@ public class InterviewController {
     public ResponseEntity<AnswerResponse> submitAnswer(@PathVariable UUID questionId,
                                                          @RequestBody @Valid SubmitAnswerRequest request,
                                                          @AuthenticationPrincipal User user) {
-        Answer answer = interviewService.submitAnswer(questionId, user, request.resposta());
+        Answer answer = interviewService.submitAnswer(questionId, user, request.resposta(),
+            request.integridade() == null ? null : request.integridade().paraEntidade());
         Interview interview = answer.getQuestion().getInterview();
         boolean finalizada = interview.getStatus() == InterviewStatus.FINALIZADA;
         // Teste de empresa: a avaliação foi salva, mas não volta pro candidato.

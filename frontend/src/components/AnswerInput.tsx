@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
-import type { KeyboardEvent } from 'react';
+import type { ClipboardEvent, DragEvent, KeyboardEvent } from 'react';
 import { useAudioRecorder } from '../hooks/useAudioRecorder';
+import { useSinaisIntegridade } from '../hooks/useSinaisIntegridade';
+import type { SinaisIntegridade } from '../types/interview';
 import { interviewApi } from '../api/interviewApi';
 import { apagarRascunho, lerRascunho, salvarRascunho } from '../lib/rascunho';
 
@@ -25,19 +27,33 @@ function StopIcon() {
 // cada pergunta nova (key). Enviar limpa o campo, mas não apaga o rascunho: se a
 // página recarregar antes de a resposta chegar ao servidor, a pergunta continua
 // pendente e o texto volta.
+//
+// `protegido` (teste de empresa): colar e arrastar texto ficam bloqueados, e os
+// sinais de integridade (ver useSinaisIntegridade) vão junto da resposta.
 export function AnswerInput({
   questionId,
   disabled,
+  protegido = false,
   onSubmit,
 }: {
   questionId?: string;
   disabled: boolean;
-  onSubmit: (texto: string) => void;
+  protegido?: boolean;
+  onSubmit: (texto: string, integridade?: SinaisIntegridade) => void;
 }) {
   const chaveRascunho = `resposta:${questionId}`;
   const [texto, setTexto] = useState(() => (questionId && lerRascunho<string>(chaveRascunho)) || '');
   const [transcrevendo, setTranscrevendo] = useState(false);
   const [erroAudio, setErroAudio] = useState<string | null>(null);
+  const [avisoColar, setAvisoColar] = useState(false);
+  const sinais = useSinaisIntegridade(questionId, protegido && !disabled);
+
+  function bloquearColagem(e: ClipboardEvent<HTMLTextAreaElement> | DragEvent<HTMLTextAreaElement>) {
+    if (!protegido) return;
+    e.preventDefault();
+    sinais.registrarColagem();
+    setAvisoColar(true);
+  }
 
   // Resposta por voz: grava no navegador (MediaRecorder), manda pro backend
   // transcrever (POST /interviews/transcribe) e ANEXA o texto ao campo — voz é
@@ -73,7 +89,8 @@ export function AnswerInput({
     const trimmed = texto.trim();
     if (!trimmed || disabled || transcrevendo) return;
     if (recording) stop();
-    onSubmit(trimmed);
+    if (protegido) onSubmit(trimmed, sinais.coletar());
+    else onSubmit(trimmed);
     setTexto('');
   }
 
@@ -92,7 +109,8 @@ export function AnswerInput({
   }, [disabled, recording, stop]);
 
   const microfoneOcupado = disabled || transcrevendo;
-  const aviso = erroAudio ?? erroGravacao;
+  const aviso = erroAudio ?? erroGravacao
+    ?? (avisoColar ? 'Colar texto está desativado neste teste. Digite ou grave sua resposta.' : null);
 
   return (
     <div className="answer-input">
@@ -102,6 +120,8 @@ export function AnswerInput({
           value={texto}
           onChange={e => alterarTexto(e.target.value)}
           onKeyDown={handleKeyDown}
+          onPaste={bloquearColagem}
+          onDrop={bloquearColagem}
           aria-label="Sua resposta"
           disabled={disabled}
           placeholder={

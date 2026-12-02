@@ -6,6 +6,7 @@ import com.guilherme.entrevistaia.dto.AssessmentResultResponse;
 import com.guilherme.entrevistaia.dto.CandidateAssessmentInviteResponse;
 import com.guilherme.entrevistaia.dto.CandidateResultResponse;
 import com.guilherme.entrevistaia.dto.CreatedAssessmentInviteResponse;
+import com.guilherme.entrevistaia.entity.SinaisIntegridade;
 import com.guilherme.entrevistaia.entity.Answer;
 import com.guilherme.entrevistaia.entity.Assessment;
 import com.guilherme.entrevistaia.entity.AssessmentInvite;
@@ -495,6 +496,34 @@ class AssessmentServiceTest {
         assertThat(lista.get(1).status()).isEqualTo("EM_ANDAMENTO");
         assertThat(lista.get(1).perguntasRespondidas()).isEqualTo(2);
         assertThat(lista.get(1).notaGeral()).isNull();
+        assertThat(lista.get(0).respostasComAlerta()).isZero();
+    }
+
+    @Test
+    void resultados_deveContarAsRespostasComAlertaDeIntegridade() {
+        Assessment a = testeDaAcme();
+        AssessmentInvite inv = aceito(a, InterviewStatus.FINALIZADA, 3);
+        List<Question> qs = inv.getInterview().getQuestions();
+        qs.get(0).getAnswer().setIntegridade(new SinaisIntegridade(1, 0, 0, 60));  // tentou colar
+        qs.get(1).getAnswer().setIntegridade(new SinaisIntegridade(0, 0, 0, 60));  // limpa
+        qs.get(2).getAnswer().setIntegridade(new SinaisIntegridade(0, 2, 15, 60)); // saiu da aba
+        when(inviteRepository.findByAssessmentOrderByCriadoEmDesc(a)).thenReturn(List.of(inv));
+
+        List<AssessmentResultResponse> lista = service.resultados(recrutador, a.getId());
+
+        assertThat(lista.get(0).respostasComAlerta()).isEqualTo(2);
+    }
+
+    @Test
+    void resultado_deveMostrarOsSinaisDeIntegridadeNaTranscricao() {
+        Assessment a = testeDaAcme();
+        AssessmentInvite inv = aceito(a, InterviewStatus.EM_ANDAMENTO, 1);
+        inv.getInterview().getQuestions().get(0).getAnswer().setIntegridade(new SinaisIntegridade(2, 3, 40, 120));
+
+        var r = service.resultado(recrutador, a.getId(), inv.getInterview().getId());
+
+        assertThat(r.transcricao().get(0).integridade().colagensBloqueadas()).isEqualTo(2);
+        assertThat(r.transcricao().get(0).integridade().segundosFora()).isEqualTo(40);
     }
 
     @Test

@@ -1,4 +1,4 @@
-import type { AnswerSubmission, CandidateAssessmentInvite, FeedbackReport, Interview, PontosFracosRecorrentes, PublicReport, Question, ResumeAnalysis, ResumeReview, TipoEntrevista, TranscriptItem } from '../types/interview';
+import type { AnswerSubmission, CandidateAssessmentInvite, FeedbackReport, Interview, PontosFracosRecorrentes, PublicReport, Question, ResumeAnalysis, ResumeReview, SinaisIntegridade, TipoEntrevista, TranscriptItem } from '../types/interview';
 import { API_BASE, apiFetch, authHeaders, authHeadersMultipart, handleResponse } from './client';
 import { lerEventosSse } from './sse';
 
@@ -62,11 +62,12 @@ export const interviewApi = {
     return questionFinal;
   },
 
-  submitAnswer: (questionId: string, resposta: string) =>
+  // `integridade`: só no teste de empresa (ver hooks/useSinaisIntegridade).
+  submitAnswer: (questionId: string, resposta: string, integridade?: SinaisIntegridade) =>
     apiFetch(`${API_BASE}/interviews/questions/${questionId}/answer`, {
       method: 'POST',
       headers: authHeaders(),
-      body: JSON.stringify({ resposta }),
+      body: JSON.stringify(integridade ? { resposta, integridade } : { resposta }),
     }).then(res => handleResponse<AnswerSubmission>(res)),
 
   // Testes de empresas do candidato logado: pendentes e já aceitos.

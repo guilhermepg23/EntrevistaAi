@@ -263,6 +263,11 @@ function ResultadosTeste({ assessmentId, resultados }: { assessmentId: string; r
                   <div className="item-equipe-info">
                     <span className="item-equipe-nome">{r.nome}</span>
                     <span className="item-equipe-detalhe">{r.email} · {andamento(r)}</span>
+                    {!!r.respostasComAlerta && (
+                      <span className="item-equipe-detalhe integridade-alerta-texto">
+                        ⚠ {r.respostasComAlerta === 1 ? '1 resposta' : `${r.respostasComAlerta} respostas`} com sinal de cola
+                      </span>
+                    )}
                   </div>
                   {r.notaGeral !== null && r.recomendacao ? (
                     <span className="resultado-nota">

@@ -3,6 +3,8 @@ import { Link, useParams } from 'react-router-dom';
 import { assessmentApi } from '../api/assessmentApi';
 import { RelatorioConteudo, TranscricaoAlternavel } from '../components/RelatorioConteudo';
 import { ErroCarga } from '../components/ErroCarga';
+import { IntegridadeResumo } from '../components/IntegridadeResposta';
+import { resumirIntegridade } from '../lib/integridade';
 import { andamentoTesteLabel, nivelLabel } from '../labels';
 import { formatarDataHora } from '../lib/datas';
 import type { CandidateResult } from '../types/interview';
@@ -39,6 +41,7 @@ export function CandidateResultPage() {
   if (!dados) return <div className="report-page"><p>Carregando resultado...</p></div>;
 
   const { resumo, relatorio } = dados;
+  const integridade = resumirIntegridade(dados.transcricao);
 
   return (
     <div className="report-page">
@@ -48,6 +51,8 @@ export function CandidateResultPage() {
         {resumo.email} · começou em {formatarDataHora(resumo.iniciadoEm)}
         {resumo.finalizadoEm && ` · ${resumo.status === 'FINALIZADA' ? 'concluiu' : 'saiu'} em ${formatarDataHora(resumo.finalizadoEm)}`}
       </p>
+
+      {integridade && <IntegridadeResumo resumo={integridade} />}
 
       {relatorio ? (
         <RelatorioConteudo

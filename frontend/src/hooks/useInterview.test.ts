@@ -133,7 +133,7 @@ describe('useInterview.submitAnswer', () => {
 
     await act(async () => result.current.submitAnswer('minha resposta'));
 
-    expect(mockedApi.submitAnswer).toHaveBeenCalledWith('q1', 'minha resposta');
+    expect(mockedApi.submitAnswer).toHaveBeenCalledWith('q1', 'minha resposta', undefined);
     expect(result.current.status).toBe('waiting-answer');
     expect(result.current.currentQuestion?.id).toBe('q2');
     // último item de resposta deve ter recebido o feedback, sem duplicar a bolha
@@ -156,6 +156,8 @@ describe('useInterview.submitAnswer', () => {
 });
 
 describe('useInterview.retry', () => {
+  const SINAIS = { colagensBloqueadas: 1, saidasAba: 2, segundosFora: 30, segundosResposta: 90 };
+
   it('quando falha AO ENVIAR A RESPOSTA, retry reenvia a MESMA resposta em vez de pular pra pergunta nova', async () => {
     mockedApi.getTranscript.mockResolvedValue([]);
     mockedApi.streamNextQuestion.mockResolvedValue(question());
@@ -163,7 +165,7 @@ describe('useInterview.retry', () => {
 
     const { result } = renderHook(() => useInterview('i1'));
     await act(async () => result.current.initialize());
-    await act(async () => result.current.submitAnswer('minha resposta'));
+    await act(async () => result.current.submitAnswer('minha resposta', SINAIS));
 
     expect(result.current.status).toBe('error');
     expect(result.current.errorMessage).toBe('falha de rede');
@@ -171,7 +173,7 @@ describe('useInterview.retry', () => {
     mockedApi.submitAnswer.mockResolvedValueOnce(feedback({ interviewFinalizada: true }));
     await act(async () => result.current.retry());
 
-    expect(mockedApi.submitAnswer).toHaveBeenLastCalledWith('q1', 'minha resposta');
+    expect(mockedApi.submitAnswer).toHaveBeenLastCalledWith('q1', 'minha resposta', SINAIS); // com os mesmos sinais de integridade
     expect(mockedApi.streamNextQuestion).toHaveBeenCalledTimes(1); // não buscou pergunta nova no retry
     expect(result.current.status).toBe('finished');
   });

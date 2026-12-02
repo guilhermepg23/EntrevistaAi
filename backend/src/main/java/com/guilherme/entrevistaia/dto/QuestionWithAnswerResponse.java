@@ -24,7 +24,9 @@ public record QuestionWithAnswerResponse(
     List<String> gaps,
     String nivelDominio,
     String respostaModelo,
-    List<StarEtapaResponse> star
+    List<StarEtapaResponse> star,
+    // Sinais de integridade (só teste de empresa, só para o recrutador).
+    IntegridadeDto integridade
 ) {
     public static QuestionWithAnswerResponse from(Question question) {
         Answer answer = question.getAnswer();
@@ -38,7 +40,8 @@ public record QuestionWithAnswerResponse(
             answer != null ? answer.getGaps() : List.of(),
             answer != null ? answer.getNivelDominio().name() : null,
             answer != null ? answer.getRespostaModelo() : null,
-            answer != null ? StarEtapaResponse.de(answer) : List.of()
+            answer != null ? StarEtapaResponse.de(answer) : List.of(),
+            answer != null ? IntegridadeDto.de(answer.getIntegridade()) : null
         );
     }
 
@@ -50,7 +53,7 @@ public record QuestionWithAnswerResponse(
             question.getId(), question.getInterview().getId(), question.getOrdem(),
             question.getPergunta(), question.getTopico(), question.getDificuldade().name(),
             answer != null ? answer.getRespostaTexto() : null,
-            null, null, List.of(), List.of(), null, null, List.of()
+            null, null, List.of(), List.of(), null, null, List.of(), null
         );
     }
 }

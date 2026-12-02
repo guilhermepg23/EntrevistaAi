@@ -55,6 +55,11 @@ public class Answer {
     @CollectionTable(name = "answer_star", joinColumns = @JoinColumn(name = "answer_id"))
     private List<AvaliacaoEtapaStar> star = new ArrayList<>();
 
+    // Só em teste de empresa: indícios de cola medidos no navegador (ver
+    // SinaisIntegridade). null no treino.
+    @Embedded
+    private SinaisIntegridade integridade;
+
     private OffsetDateTime criadoEm;
 
     // getters e setters
@@ -93,6 +98,9 @@ public class Answer {
     public List<AvaliacaoEtapaStar> starEmOrdem() {
         return star.stream().sorted(java.util.Comparator.comparing(AvaliacaoEtapaStar::getEtapa)).toList();
     }
+
+    public SinaisIntegridade getIntegridade() { return integridade; }
+    public void setIntegridade(SinaisIntegridade integridade) { this.integridade = integridade; }
 
     public OffsetDateTime getCriadoEm() { return criadoEm; }
     public void setCriadoEm(OffsetDateTime criadoEm) { this.criadoEm = criadoEm; }
