@@ -4217,3 +4217,41 @@ p.convite-prazo-curto {
   color: var(--color-warning);
   font-weight: 600;
 }
+
+/* Item 6: leitura das perguntas em voz alta. */
+.botao-ouvir {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  margin-left: auto;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--color-text-muted);
+  border: 1.5px solid var(--color-border);
+  box-shadow: none;
+}
+
+.botao-ouvir:hover:not(:disabled),
+.botao-ouvir-ativo {
+  color: var(--color-primary);
+  border-color: var(--color-primary);
+  background: var(--color-primary-light);
+}
+
+.interview-toolbar {
+  align-items: center;
+  gap: 1rem;
+}
+
+.ler-em-voz {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin-right: auto;
+  font-size: 0.85rem;
+  color: var(--color-text-muted);
+  cursor: pointer;
+}

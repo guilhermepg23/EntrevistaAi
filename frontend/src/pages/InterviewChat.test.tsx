@@ -5,6 +5,7 @@ import { InterviewChat } from './InterviewChat';
 import { useInterview } from '../hooks/useInterview';
 import { interviewApi } from '../api/interviewApi';
 import type { ChatItem, Interview } from '../types/interview';
+import { instalarVozFalsa, removerVozFalsa } from '../test-voz';
 
 vi.mock('../hooks/useInterview', () => ({ useInterview: vi.fn() }));
 vi.mock('../api/interviewApi', () => ({
@@ -221,5 +222,48 @@ describe('InterviewChat em teste de empresa (origem CONVITE)', () => {
     renderChat();
 
     expect(screen.getByText('✓ Resposta enviada')).toBeInTheDocument();
+  });
+});
+
+describe('InterviewChat: perguntas em voz alta', () => {
+  const pergunta = { id: 'q-1', interviewId: 'int-1', ordem: 1, pergunta: 'O que é a JVM?', topico: 'Java', dificuldade: 'BASICO' as const };
+
+  beforeEach(() => {
+    vi.mocked(interviewApi.get).mockReset().mockResolvedValue(makeInterview());
+    vi.mocked(interviewApi.getResume).mockReset().mockResolvedValue(null);
+    stubHook({ currentQuestion: pergunta, chatItems: [{ tipo: 'pergunta', question: pergunta }] });
+  });
+  afterEach(() => {
+    removerVozFalsa();
+    localStorage.clear();
+  });
+
+  it('sem síntese de voz no navegador, não mostra a opção', () => {
+    renderChat();
+    expect(screen.queryByLabelText('Ler as perguntas em voz alta')).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Ouvir a pergunta' })).not.toBeInTheDocument();
+  });
+
+  it('ligar a leitura automática lê a pergunta atual e fica salvo', async () => {
+    const voz = instalarVozFalsa();
+    const user = userEvent.setup();
+    renderChat();
+    expect(voz.faladas).toHaveLength(0);
+
+    await user.click(screen.getByLabelText('Ler as perguntas em voz alta'));
+
+    expect(voz.faladas.map(f => f.text)).toEqual(['O que é a JVM?']);
+    expect(localStorage.getItem('voz:lerAutomaticamente')).toBe('1');
+  });
+
+  it('o alto-falante da pergunta lê só aquela pergunta', async () => {
+    const voz = instalarVozFalsa();
+    const user = userEvent.setup();
+    renderChat();
+
+    await user.click(screen.getByRole('button', { name: 'Ouvir a pergunta' }));
+
+    expect(voz.faladas.map(f => f.text)).toEqual(['O que é a JVM?']);
+    expect(screen.getByRole('button', { name: 'Parar leitura' })).toBeInTheDocument();
   });
 });

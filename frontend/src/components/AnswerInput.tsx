@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import type { ClipboardEvent, DragEvent, KeyboardEvent } from 'react';
 import { useAudioRecorder } from '../hooks/useAudioRecorder';
 import { useSinaisIntegridade } from '../hooks/useSinaisIntegridade';
+import { pararFala } from '../lib/voz';
 import type { SinaisIntegridade } from '../types/interview';
 import { interviewApi } from '../api/interviewApi';
 import { apagarRascunho, lerRascunho, salvarRascunho } from '../lib/rascunho';
@@ -89,6 +90,7 @@ export function AnswerInput({
     const trimmed = texto.trim();
     if (!trimmed || disabled || transcrevendo) return;
     if (recording) stop();
+    pararFala();
     if (protegido) onSubmit(trimmed, sinais.coletar());
     else onSubmit(trimmed);
     setTexto('');
@@ -133,7 +135,8 @@ export function AnswerInput({
           <button
             type="button"
             className={`mic-button${recording ? ' mic-listening' : ''}`}
-            onClick={() => (recording ? stop() : start())}
+            // Para a leitura da pergunta antes de gravar: senão o microfone capta a voz.
+            onClick={() => { if (recording) stop(); else { pararFala(); start(); } }}
             disabled={microfoneOcupado}
             aria-pressed={recording}
             aria-label={recording ? 'Parar e transcrever' : 'Gravar resposta por voz'}

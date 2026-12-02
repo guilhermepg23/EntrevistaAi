@@ -101,3 +101,14 @@ Itens que dá para desenvolver sem LGPD e sem email, com o esforço estimado:
 - **Front:** `hooks/useSinaisIntegridade` (blur/focus e `visibilitychange`, saídas abaixo de 500 ms ignoradas, rascunho no sessionStorage para o F5 não zerar; recarregar com a pergunta aberta conta 1 saída). `AnswerInput` com `protegido` bloqueia colar e arrastar e mostra o aviso. Avisos no banner do teste e no "Como funciona o teste". Recrutador: quadro "Integridade" no topo do resultado, linha em cada resposta e "⚠ N respostas com sinal de cola" na lista.
 - **Fora desta versão:** velocidade de digitação (a resposta por voz chega toda de uma vez e daria falso alarme) e câmera/tela cheia.
 - **Verificação:** back 310 (5 pulados, Docker desligado, então a V13 não rodou num Postgres), front 368, build ok. Não visto no navegador.
+
+**Item 9 no ar em 2026-12-02 (806cacb):** o Render expõe `IntegridadeDto` no api-docs (V13 aplicada, app subiu com validate), `/health` UP, e a Vercel serve o bundle com o aviso de colar.
+
+### Item 6: perguntas em voz alta, implementado em 2026-12-02
+
+**Decisões do usuário:** voz do navegador agora, OpenAI depois; no treino e no teste de empresa.
+
+- **Sem backend.** `lib/voz.ts` concentra a fonte da voz (`speechSynthesis`): `falar(chave, texto)` e `pararFala()`. Trocar pela OpenAI depois é mudar só esse arquivo (tocar um áudio vindo de um endpoint novo).
+- **Voz:** prefere uma pt-BR "Natural"/"Online" (Edge, Chrome), depois Google, depois qualquer pt-BR. Lê frase por frase, porque o Chrome corta falas longas (~15 s) nas vozes online.
+- **Front:** alto-falante em cada pergunta (`components/BotaoOuvir.tsx`, vira "parar" durante a leitura; aparece também na transcrição do relatório) e a opção "Ler as perguntas em voz alta" no topo do chat, salva no navegador (`localStorage`). Com ela ligada, cada pergunta nova é lida uma vez. Gravar a resposta, enviar ou sair da tela param a leitura (senão o microfone capta a voz). Sem síntese de voz no navegador, nada aparece.
+- **Verificação:** front 375 testes, build ok. Não ouvido num navegador de verdade (o teste usa um `speechSynthesis` falso).

@@ -8,6 +8,7 @@ import { AnswerInput } from '../components/AnswerInput';
 import { LoadingIndicator } from '../components/LoadingIndicator';
 import { propsMarca } from '../lib/cor';
 import { LogoEmpresa } from '../components/LogoEmpresa';
+import { definirLerAutomaticamente, falar, lerAutomaticamente, pararFala, vozSuportada } from '../lib/voz';
 
 export function InterviewChat({
   interviewId,
@@ -25,6 +26,7 @@ export function InterviewChat({
   const [resumeAnalysis, setResumeAnalysis] = useState<ResumeAnalysis | null>(null);
   const [confirmandoSaida, setConfirmandoSaida] = useState(false);
   const [saindo, setSaindo] = useState(false);
+  const [lerEmVoz, setLerEmVoz] = useState(lerAutomaticamente);
 
   // Mantém o fim da conversa visível: quando entra uma bolha nova, muda o
   // status (avaliando / carregando) ou chega mais texto do streaming, rola até
@@ -68,6 +70,25 @@ export function InterviewChat({
 
   const testeEmpresa = interview?.origem === 'CONVITE';
 
+  // Leitura automática: cada pergunta nova é lida uma vez, quando fica pronta
+  // para resposta. Retomar uma entrevista lê a pergunta pendente.
+  const lidaEmVoz = useRef<string | null>(null);
+  useEffect(() => {
+    if (!lerEmVoz || status !== 'waiting-answer' || !currentQuestion) return;
+    if (lidaEmVoz.current === currentQuestion.id) return;
+    lidaEmVoz.current = currentQuestion.id;
+    falar(currentQuestion.id, currentQuestion.pergunta);
+  }, [lerEmVoz, status, currentQuestion]);
+
+  // Sair da tela corta a leitura no meio.
+  useEffect(() => () => pararFala(), []);
+
+  function alternarLeitura(ligado: boolean) {
+    setLerEmVoz(ligado);
+    definirLerAutomaticamente(ligado);
+    if (!ligado) pararFala();
+  }
+
   // Não navega pro relatório sozinho quando a última pergunta termina de ser
   // avaliada — o candidato só via o feedback por uma fração de segundo antes
   // do redirect. Em vez disso mostra o feedback normalmente e deixa o
@@ -89,6 +110,12 @@ export function InterviewChat({
     <div className="interview-chat">
       {status !== 'finished' && (
         <div className="interview-toolbar">
+          {vozSuportada() && !confirmandoSaida && (
+            <label className="ler-em-voz">
+              <input type="checkbox" checked={lerEmVoz} onChange={e => alternarLeitura(e.target.checked)} />
+              Ler as perguntas em voz alta
+            </label>
+          )}
           {confirmandoSaida ? (
             <div className="confirmar-saida">
               <span>

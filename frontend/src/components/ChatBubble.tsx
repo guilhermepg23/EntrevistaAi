@@ -2,6 +2,7 @@ import type { ChatItem } from '../types/interview';
 import { dificuldadeLabel } from '../labels';
 import { FeedbackBadge } from './FeedbackBadge';
 import { IntegridadeResposta } from './IntegridadeResposta';
+import { BotaoOuvir } from './BotaoOuvir';
 
 export function IaAvatar() {
   return (
@@ -40,6 +41,7 @@ export function ChatBubble({ item }: { item: ChatItem }) {
             <span className={`dificuldade dificuldade-${question.dificuldade.toLowerCase()}`}>
               {dificuldadeLabel[question.dificuldade]}
             </span>
+            <BotaoOuvir chave={question.id} texto={question.pergunta} />
           </div>
           <p>{question.pergunta}</p>
         </div>
