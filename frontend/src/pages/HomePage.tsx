@@ -25,6 +25,20 @@ const TIPOS: { valor: TipoEntrevista; titulo: string; descricao: string }[] = [
   },
 ];
 
+// Estado vazio de "Treinos anteriores": os 3 passos de um treino.
+function ComoFunciona() {
+  return (
+    <div className="como-funciona-treino">
+      <p className="como-funciona-treino-titulo">Como funciona</p>
+      <ol>
+        <li><span><strong>Escolha o tipo e a stack</strong> em Nova entrevista.</span></li>
+        <li><span><strong>Responda as perguntas</strong> por texto ou por voz.</span></li>
+        <li><span><strong>Receba feedback</strong> e acompanhe sua evolução aqui.</span></li>
+      </ol>
+    </div>
+  );
+}
+
 export function HomePage() {
   const [tipo, setTipo] = useState<TipoEntrevista>('TECNICA');
   const [stack, setStack] = useState('');
@@ -119,31 +133,33 @@ export function HomePage() {
               </label>
             ))}
           </fieldset>
-          <label>
-            {tipo === 'COMPORTAMENTAL' ? 'Cargo ou área' : 'Stack'}
-            {tipo === 'COMPORTAMENTAL' && (
-              <span className="curriculo-hint">
-                Conte situações reais em Situação, Tarefa, Ação e Resultado. A IA diz qual parte ficou clara, fraca ou faltou.
-              </span>
-            )}
-            <input
-              type="text"
-              value={stack}
-              onChange={e => setStack(e.target.value)}
-              placeholder={tipo === 'COMPORTAMENTAL'
-                ? 'Ex: Desenvolvedor back-end, Analista de dados...'
-                : 'Ex: Java, React, Python...'}
-              required
-            />
-          </label>
-          <label>
-            Nível
-            <select value={nivel} onChange={e => setNivel(e.target.value)}>
-              <option value="junior">Júnior</option>
-              <option value="pleno">Pleno</option>
-              <option value="senior">Sênior</option>
-            </select>
-          </label>
+          <div className="form-linha form-linha-stack">
+            <label>
+              {tipo === 'COMPORTAMENTAL' ? 'Cargo ou área' : 'Stack'}
+              {tipo === 'COMPORTAMENTAL' && (
+                <span className="curriculo-hint">
+                  Conte situações reais em Situação, Tarefa, Ação e Resultado. A IA diz qual parte ficou clara, fraca ou faltou.
+                </span>
+              )}
+              <input
+                type="text"
+                value={stack}
+                onChange={e => setStack(e.target.value)}
+                placeholder={tipo === 'COMPORTAMENTAL'
+                  ? 'Ex: Desenvolvedor back-end, Analista de dados...'
+                  : 'Ex: Java, React, Python...'}
+                required
+              />
+            </label>
+            <label>
+              Nível
+              <select value={nivel} onChange={e => setNivel(e.target.value)}>
+                <option value="junior">Júnior</option>
+                <option value="pleno">Pleno</option>
+                <option value="senior">Sênior</option>
+              </select>
+            </label>
+          </div>
           <label>
             Quantidade de perguntas ({totalPerguntas})
             <input
@@ -154,29 +170,31 @@ export function HomePage() {
               onChange={e => setTotalPerguntas(Number(e.target.value))}
             />
           </label>
-          <label>
-            Descrição da vaga (opcional)
-            <span className="curriculo-hint">
-              Cole a vaga pra guiar as perguntas — e, se enviar currículo, comparar sua aderência a ela
-            </span>
-            <textarea
-              value={descricaoVaga}
-              onChange={e => setDescricaoVaga(e.target.value)}
-              placeholder="Cole aqui os requisitos da vaga..."
-              rows={4}
-            />
-          </label>
-          <label>
-            Currículo (PDF, opcional)
-            <span className="curriculo-hint">
-              A IA lê seu currículo e ajusta as perguntas pra confirmar o que foi declarado
-            </span>
-            <input
-              type="file"
-              accept="application/pdf"
-              onChange={e => setCurriculo(e.target.files?.[0] ?? null)}
-            />
-          </label>
+          <div className="form-linha form-linha-extras">
+            <label>
+              Descrição da vaga (opcional)
+              <span className="curriculo-hint">
+                Cole a vaga pra guiar as perguntas — e, se enviar currículo, comparar sua aderência a ela
+              </span>
+              <textarea
+                value={descricaoVaga}
+                onChange={e => setDescricaoVaga(e.target.value)}
+                placeholder="Cole aqui os requisitos da vaga..."
+                rows={4}
+              />
+            </label>
+            <label>
+              Currículo (PDF, opcional)
+              <span className="curriculo-hint">
+                A IA lê seu currículo e ajusta as perguntas pra confirmar o que foi declarado
+              </span>
+              <input
+                type="file"
+                accept="application/pdf"
+                onChange={e => setCurriculo(e.target.files?.[0] ?? null)}
+              />
+            </label>
+          </div>
           <button type="submit" disabled={criando}>
             {etapaCriacao === 'curriculo' ? 'Analisando currículo...' : criando ? 'Iniciando...' : 'Começar entrevista'}
           </button>
@@ -187,13 +205,13 @@ export function HomePage() {
         </p>
       </section>
 
-      <section className="historico">
+      <section className="historico home-lateral">
         <h2>Treinos anteriores</h2>
         {carregandoHistorico && <Carregando texto="Carregando..." />}
         {erroHistorico && (
           <ErroCarga mensagem={erroHistorico} onTentar={() => setTentativaHistorico(t => t + 1)} />
         )}
-        {!carregandoHistorico && !erroHistorico && historico.length === 0 && <p>Nenhuma entrevista ainda. Preencha o formulário nesta página para começar o primeiro treino.</p>}
+        {!carregandoHistorico && !erroHistorico && historico.length === 0 && <ComoFunciona />}
         {!carregandoHistorico && !erroHistorico && (
           <>
             <EvolucaoNotas treinos={historico} onAbrir={id => navigate(`/interview/${id}/report`)} />

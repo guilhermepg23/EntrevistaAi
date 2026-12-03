@@ -67,7 +67,35 @@ describe('MetaESequencia', () => {
     await user.click(screen.getByRole('button', { name: 'Salvar meta' }));
 
     expect(interviewApi.salvarMeta).toHaveBeenCalledWith({ titulo: 'Entrevista na Acme', dataAlvo: salva.dataAlvo, treinosAlvo: 4, lembretes: false });
-    expect(await screen.findByText('Entrevista na Acme')).toBeInTheDocument();
+    // Sem sequência ainda: a meta salva aparece na linha compacta.
+    expect(await screen.findByText(/Entrevista na Acme em 5 dias · 0 de 4 treinos/)).toBeInTheDocument();
+  });
+
+  it('sem sequência nem recorde, mostra a versão compacta de uma linha', async () => {
+    vi.mocked(interviewApi.meta).mockResolvedValue(meta({ treinosAlvo: 3 }));
+    render(<MetaESequencia treinos={[]} />);
+
+    const linha = await screen.findByText(/0 dias seguidos/);
+    expect(linha.closest('p')).toHaveTextContent('0 dias seguidos · Entrevista na Acme em 5 dias · 0 de 3 treinos');
+    expect(screen.getByRole('button', { name: 'Editar' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Remover' })).toBeInTheDocument();
+    // Sem os 7 dias nem a barra do cartão completo.
+    expect(screen.queryByRole('list', { name: 'Últimos 7 dias' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('progressbar')).not.toBeInTheDocument();
+  });
+
+  it('compacta sem meta convida a definir uma, e Editar abre o formulário completo', async () => {
+    const user = userEvent.setup();
+    vi.mocked(interviewApi.meta).mockResolvedValueOnce(null).mockResolvedValueOnce(meta());
+    const { unmount } = render(<MetaESequencia treinos={[]} />);
+    expect((await screen.findByText(/0 dias seguidos/)).closest('p'))
+      .toHaveTextContent('0 dias seguidos · Conclua um treino para começar uma sequência.');
+    expect(screen.getByRole('button', { name: 'Definir uma meta' })).toBeInTheDocument();
+    unmount();
+
+    render(<MetaESequencia treinos={[]} />);
+    await user.click(await screen.findByRole('button', { name: 'Editar' }));
+    expect(screen.getByLabelText('Objetivo')).toHaveValue('Entrevista na Acme');
   });
 
   it('mostra o progresso da meta com os treinos feitos depois de criá-la', async () => {

@@ -26,6 +26,52 @@ function textoPrazo(dias: number): string {
   return 'a data passou';
 }
 
+// "em 13 dias", "amanhã", "hoje": a forma curta do prazo, na linha compacta.
+function prazoCurto(dias: number): string {
+  if (dias > 1) return `em ${dias} dias`;
+  if (dias === 1) return 'amanhã';
+  if (dias === 0) return 'hoje';
+  return '(a data passou)';
+}
+
+// Uma linha só, para quem ainda não tem sequência nem recorde: o cartão
+// completo, com os 7 dias vazios, ocupava muito espaço para dizer "zero".
+function RitmoCompacto({ meta, treinos, carregou, onDefinir, onEditar, onRemover }: {
+  meta: MetaTreino | null;
+  treinos: Interview[];
+  carregou: boolean;
+  onDefinir: () => void;
+  onEditar: () => void;
+  onRemover: () => void;
+}) {
+  const progresso = meta ? progressoDaMeta(meta, treinos) : null;
+  return (
+    <div className="ritmo-compacto">
+      <p>
+        <strong>0 dias seguidos</strong>
+        {meta && progresso ? (
+          <>
+            {' · '}{meta.titulo} {prazoCurto(progresso.diasRestantes)}
+            {' · '}{progresso.feitos} de {meta.treinosAlvo} treinos
+          </>
+        ) : (
+          <> · Conclua um treino para começar uma sequência.</>
+        )}
+      </p>
+      {carregou && <div className="ritmo-acoes">
+        {meta ? (
+          <>
+            <button type="button" className="botao-secundario" onClick={onEditar}>Editar</button>
+            <button type="button" className="botao-secundario" onClick={onRemover}>Remover</button>
+          </>
+        ) : (
+          <button type="button" className="botao-secundario" onClick={onDefinir}>Definir uma meta</button>
+        )}
+      </div>}
+    </div>
+  );
+}
+
 function SequenciaDias({ treinos }: { treinos: Interview[] }) {
   const { atual, recorde, treinouHoje, semana } = calcularSequencia(treinos);
   const dica = atual === 0
@@ -183,6 +229,26 @@ export function MetaESequencia({ treinos }: { treinos: Interview[] }) {
     } catch (err) {
       setErro(err instanceof Error ? err.message : 'Não foi possível remover a meta.');
     }
+  }
+
+  const { atual, recorde } = calcularSequencia(treinos);
+  // Enquanto a meta carrega, a linha já aparece (sem os botões), para não pular
+  // do cartão completo para o compacto.
+  if (!editando && atual === 0 && recorde === 0) {
+    return (
+      <section className="ritmo ritmo-enxuto" aria-labelledby="ritmo-titulo">
+        <h2 id="ritmo-titulo">Seu ritmo</h2>
+        <RitmoCompacto
+          meta={meta}
+          treinos={treinos}
+          carregou={carregou}
+          onDefinir={() => setEditando(true)}
+          onEditar={() => setEditando(true)}
+          onRemover={remover}
+        />
+        {erro && <p className="erro" role="alert">{erro}</p>}
+      </section>
+    );
   }
 
   return (

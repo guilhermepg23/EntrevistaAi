@@ -1587,14 +1587,28 @@ p.convite-prazo-curto {
   color: var(--color-primary);
 }
 
+/* Página inicial do candidato: mais larga que as outras (900px deixava o
+   formulário alto e a lateral vazia). Formulário em 2/3, lateral em 1/3. */
+.app-main:has(> .home-page) {
+  max-width: 1200px;
+}
+
 .home-page {
   display: grid;
-  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
   gap: 1.5rem;
   align-items: start;
 }
 
-@media (max-width: 780px) {
+/* A lateral ("Treinos anteriores") acompanha a rolagem, logo abaixo do header. */
+@media (min-width: 900px) {
+  .home-lateral {
+    position: sticky;
+    top: 5.5rem;
+  }
+}
+
+@media (max-width: 899px) {
   /* minmax(0, …): com "1fr" puro a coluna crescia até a largura mínima do
      formulário e a página ganhava rolagem horizontal no celular. */
   .home-page {
@@ -1625,7 +1639,31 @@ p.convite-prazo-curto {
 .start-interview form {
   display: flex;
   flex-direction: column;
-  gap: 1.15rem;
+  gap: 0.9rem;
+}
+
+/* Campos lado a lado no formulário: Stack e Nível; Descrição da vaga e
+   Currículo (estes empilham em tela estreita). Alinhados pela base, porque a
+   dica do tipo comportamental deixa o rótulo da Stack mais alto. */
+.form-linha {
+  display: grid;
+  gap: 0.9rem;
+  align-items: end;
+}
+
+.form-linha-stack {
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+}
+
+.form-linha-extras {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: start;
+}
+
+@media (max-width: 640px) {
+  .form-linha-extras {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 .start-interview label {
@@ -4569,5 +4607,98 @@ p.convite-prazo-curto {
   .bubble-candidato p.integridade-resposta {
     color: var(--color-text);
     background: var(--color-surface);
+  }
+}
+
+/* Estado vazio de "Treinos anteriores": os 3 passos de um treino. */
+.como-funciona-treino {
+  padding: 1rem 1.1rem;
+  border-radius: var(--radius);
+  background: var(--color-surface-alt);
+  border: 1px solid var(--color-border);
+}
+
+.como-funciona-treino-titulo {
+  margin: 0 0 0.6rem;
+  font-weight: 700;
+  font-size: 0.92rem;
+}
+
+.como-funciona-treino ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: passo;
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+}
+
+.como-funciona-treino li {
+  counter-increment: passo;
+  display: grid;
+  grid-template-columns: 1.75rem minmax(0, 1fr);
+  gap: 0.6rem;
+  align-items: center;
+  font-size: 0.88rem;
+  color: var(--color-text-muted);
+}
+
+.como-funciona-treino li::before {
+  content: counter(passo);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 999px;
+  background: var(--color-primary);
+  color: white;
+  font-weight: 700;
+  font-size: 0.8rem;
+}
+
+.como-funciona-treino li strong {
+  color: var(--color-text);
+}
+
+/* "Seu ritmo" sem sequência nem recorde: uma linha. */
+.ritmo-enxuto {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem 1.25rem;
+  flex-wrap: wrap;
+  padding: 0.85rem 1.25rem;
+}
+
+.ritmo-enxuto h2 {
+  margin: 0;
+  font-size: 0.95rem;
+}
+
+.ritmo-compacto {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+.ritmo-compacto p {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--color-text-muted);
+}
+
+.ritmo-compacto p strong {
+  color: var(--color-text);
+}
+
+@media (max-width: 600px) {
+  .ritmo-enxuto {
+    flex-direction: column;
+    align-items: stretch;
   }
 }

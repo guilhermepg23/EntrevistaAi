@@ -1,4 +1,4 @@
-import { screen, waitFor } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { HomePage } from './HomePage';
@@ -77,9 +77,22 @@ describe('HomePage', () => {
     expect(screen.getByRole('heading', { name: 'Sua evolução' })).toBeInTheDocument();
   });
 
-  it('mostra "Nenhuma entrevista ainda." quando o histórico volta vazio', async () => {
+  it('sem treinos, mostra "Como funciona" com os 3 passos', async () => {
     renderWithProviders(<HomePage />);
-    expect(await screen.findByText(/^Nenhuma entrevista ainda\./)).toBeInTheDocument();
+    const titulo = await screen.findByText('Como funciona');
+    const passos = within(titulo.parentElement!).getAllByRole('listitem').map(li => li.textContent);
+    expect(passos).toEqual([
+      'Escolha o tipo e a stack em Nova entrevista.',
+      'Responda as perguntas por texto ou por voz.',
+      'Receba feedback e acompanhe sua evolução aqui.',
+    ]);
+  });
+
+  it('com treinos, não mostra "Como funciona"', async () => {
+    vi.mocked(interviewApi.history).mockResolvedValue([makeInterview()]);
+    renderWithProviders(<HomePage />);
+    await screen.findByText(/Java · pleno/);
+    expect(screen.queryByText('Como funciona')).not.toBeInTheDocument();
   });
 
   it('não quebra a tela se o histórico falhar (é secundário)', async () => {
@@ -93,7 +106,7 @@ describe('HomePage', () => {
     const user = userEvent.setup();
     vi.mocked(interviewApi.start).mockResolvedValue(makeInterview({ id: 'nova-1', status: 'EM_ANDAMENTO' }));
     renderWithProviders(<HomePage />);
-    await screen.findByText(/^Nenhuma entrevista ainda\./);
+    await screen.findByText('Como funciona');
 
     await user.type(screen.getByLabelText('Stack'), '  Java + Spring  ');
     await user.click(screen.getByRole('button', { name: 'Começar entrevista' }));
@@ -107,7 +120,7 @@ describe('HomePage', () => {
     const user = userEvent.setup();
     vi.mocked(interviewApi.start).mockResolvedValue(makeInterview({ id: 'nova-3', status: 'EM_ANDAMENTO' }));
     renderWithProviders(<HomePage />);
-    await screen.findByText(/^Nenhuma entrevista ainda\./);
+    await screen.findByText('Como funciona');
 
     await user.click(screen.getByRole('radio', { name: /Comportamental/ }));
     expect(screen.queryByLabelText('Stack')).not.toBeInTheDocument();
@@ -133,7 +146,7 @@ describe('HomePage', () => {
     const user = userEvent.setup();
     vi.mocked(interviewApi.start).mockResolvedValue(makeInterview({ id: 'nova-2', status: 'EM_ANDAMENTO' }));
     renderWithProviders(<HomePage />);
-    await screen.findByText(/^Nenhuma entrevista ainda\./);
+    await screen.findByText('Como funciona');
 
     await user.type(screen.getByLabelText('Stack'), 'Python');
     const pdf = new File(['%PDF-1.4'], 'cv.pdf', { type: 'application/pdf' });
@@ -148,7 +161,7 @@ describe('HomePage', () => {
     const user = userEvent.setup();
     vi.mocked(interviewApi.start).mockRejectedValue(new Error('Falha ao iniciar'));
     renderWithProviders(<HomePage />);
-    await screen.findByText(/^Nenhuma entrevista ainda\./);
+    await screen.findByText('Como funciona');
 
     await user.type(screen.getByLabelText('Stack'), 'Rust');
     await user.click(screen.getByRole('button', { name: 'Começar entrevista' }));
@@ -173,7 +186,7 @@ describe('HomePage: convites de empresas', () => {
       makeInvite({ status: 'ACEITO', interviewId: 'int-b', interviewStatus: 'FINALIZADA' }),
     ]);
     renderWithProviders(<HomePage />);
-    await screen.findByText(/^Nenhuma entrevista ainda\./);
+    await screen.findByText('Como funciona');
     expect(screen.queryByRole('link', { name: /Ver convites/ })).not.toBeInTheDocument();
   });
 
@@ -204,11 +217,11 @@ describe('HomePage: convites de empresas', () => {
     renderWithProviders(<HomePage />);
 
     expect(await screen.findByRole('alert')).toHaveTextContent('Sem conexão');
-    expect(screen.queryByText(/^Nenhuma entrevista ainda\./)).not.toBeInTheDocument();
+    expect(screen.queryByText('Como funciona')).not.toBeInTheDocument();
 
     await userEvent.click(screen.getByRole('button', { name: 'Tentar de novo' }));
 
-    expect(await screen.findByText(/^Nenhuma entrevista ainda\./)).toBeInTheDocument();
+    expect(await screen.findByText('Como funciona')).toBeInTheDocument();
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
   });
 });
