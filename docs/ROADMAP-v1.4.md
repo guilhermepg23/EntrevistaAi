@@ -137,3 +137,15 @@ Itens que dá para desenvolver sem LGPD e sem email, com o esforço estimado:
 - **Front:** caixa "Receber lembretes por email" no formulário da meta e "Lembretes por email ligados/desligados" no bloco.
 - **Base de ajuda do chatbot:** atualizada com a voz, a meta, os lembretes e a integridade (que tinham ficado de fora na v1.6.0).
 - **Verificação:** back 336 (5 pulados, Docker desligado), front 386, build ok.
+
+### Item 10: comparar candidatos e exportar, implementado em 2026-12-03
+
+**Decisões do usuário:** escolher de 2 a 4 candidatos e ver lado a lado; CSV do resumo por candidato; PDF pelo "Imprimir" do navegador.
+
+- **Sem backend:** usa `GET /assessments/{id}/results` e `GET /assessments/{id}/results/{interviewId}`, que já existiam.
+- **Lista de resultados:** caixa de seleção em cada candidato (máximo de 4), barra "Comparar" e botão "Exportar CSV".
+- **Comparação (`/empresa/testes/:id/comparar?c=...`, `ComparacaoCandidatosPage`):** situação, nota, recomendação, nível, integridade, resumo, pontos fortes e de melhoria, e a nota média por tópico (as perguntas variam por candidato, então "—" quando o tópico não apareceu).
+- **CSV (`lib/exportar.ts`):** separador `;` e BOM UTF-8 (abre certo no Excel em português), célula que começa com `=`, `+`, `-` ou `@` vira texto (proteção contra injeção de fórmula), na ordem da lista.
+- **PDF:** botão "Imprimir / salvar PDF" no resultado do candidato e na comparação, com `@media print` que esconde o topo, os botões e o chat de ajuda.
+- **Junto:** borda dos campos de formulário mais escura (`--color-input-border`, 3,2:1), pedido do usuário; base de ajuda do recrutador atualizada.
+- **Verificação:** front 395 testes, build ok. Visual da comparação conferido com captura do Edge headless num HTML estático; a impressão não foi vista.

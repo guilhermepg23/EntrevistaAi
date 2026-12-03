@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import type { FormEvent } from 'react';
-import { Link, useLocation, useParams } from 'react-router-dom';
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { assessmentApi } from '../api/assessmentApi';
 import { ApiError } from '../api/client';
 import { CampoErro } from '../components/CampoErro';
@@ -9,6 +9,7 @@ import { Carregando } from '../components/HintServidor';
 import { andamentoTesteLabel, conviteTesteStatusLabel, nivelLabel, recomendacaoLabel } from '../labels';
 import { formatarData, formatarDataHora } from '../lib/datas';
 import { duracaoEstimada } from '../lib/duracao';
+import { baixarArquivo, nomeArquivoCsv, resultadosCsv } from '../lib/exportar';
 import { situacaoTeste } from './AssessmentsPage';
 import type {
   Assessment, AssessmentInvite, AssessmentResult, CreatedAssessmentInvite, Recomendacao,
@@ -147,7 +148,7 @@ export function AssessmentDetailPage() {
         </p>
       )}
 
-      <ResultadosTeste assessmentId={teste.id} resultados={resultados} />
+      <ResultadosTeste assessmentId={teste.id} tituloTeste={teste.titulo} resultados={resultados} />
 
       <section className="painel-card">
         <h2>Convites ({convites.length})</h2>
@@ -222,16 +223,47 @@ function andamento(r: AssessmentResult): string {
 
 // Painel de resultados: quem aceitou o convite, com nota e recomendação do
 // relatório. Ordena por nota ou data e filtra por recomendação.
-function ResultadosTeste({ assessmentId, resultados }: { assessmentId: string; resultados: AssessmentResult[] }) {
+// Comparação lado a lado (ver ComparacaoCandidatosPage): de 2 a 4 candidatos.
+export const MIN_COMPARAR = 2;
+export const MAX_COMPARAR = 4;
+
+function ResultadosTeste({ assessmentId, tituloTeste, resultados }: {
+  assessmentId: string;
+  tituloTeste: string;
+  resultados: AssessmentResult[];
+}) {
   const [ordem, setOrdem] = useState<Ordem>('nota');
   const [filtro, setFiltro] = useState<FiltroRecomendacao>('TODAS');
+  const [selecionados, setSelecionados] = useState<string[]>([]);
+  const navigate = useNavigate();
+
+  function alternar(interviewId: string) {
+    setSelecionados(atual => atual.includes(interviewId)
+      ? atual.filter(i => i !== interviewId)
+      : atual.length < MAX_COMPARAR ? [...atual, interviewId] : atual);
+  }
+
+  function comparar() {
+    navigate(`/empresa/testes/${assessmentId}/comparar?c=${selecionados.join(',')}`);
+  }
 
   const visiveis = ordenarResultados(resultados, ordem).filter(r =>
     filtro === 'TODAS' || (filtro === 'SEM_NOTA' ? r.recomendacao === null : r.recomendacao === filtro));
 
   return (
     <section className="painel-card">
-      <h2>Resultados ({resultados.length})</h2>
+      <div className="resultados-cabecalho">
+        <h2>Resultados ({resultados.length})</h2>
+        {resultados.length > 0 && (
+          <button
+            type="button"
+            className="botao-secundario"
+            onClick={() => baixarArquivo(resultadosCsv(ordenarResultados(resultados, ordem)), nomeArquivoCsv(tituloTeste))}
+          >
+            Exportar CSV
+          </button>
+        )}
+      </div>
       {resultados.length === 0 ? (
         <p className="painel-texto">Ninguém começou o teste ainda. Os resultados aparecem aqui.</p>
       ) : (
@@ -260,6 +292,14 @@ function ResultadosTeste({ assessmentId, resultados }: { assessmentId: string; r
             <ul className="lista-equipe">
               {visiveis.map(r => (
                 <li key={r.interviewId} className="item-equipe">
+                  <input
+                    type="checkbox"
+                    className="resultado-selecao"
+                    checked={selecionados.includes(r.interviewId)}
+                    disabled={!selecionados.includes(r.interviewId) && selecionados.length >= MAX_COMPARAR}
+                    onChange={() => alternar(r.interviewId)}
+                    aria-label={`Selecionar ${r.nome} para comparar`}
+                  />
                   <div className="item-equipe-info">
                     <span className="item-equipe-nome">{r.nome}</span>
                     <span className="item-equipe-detalhe">{r.email} · {andamento(r)}</span>
@@ -294,6 +334,26 @@ function ResultadosTeste({ assessmentId, resultados }: { assessmentId: string; r
                 </li>
               ))}
             </ul>
+          )}
+          {resultados.length >= MIN_COMPARAR && (
+            <div className="comparar-barra" role="status">
+              <span>
+                {selecionados.length === 0
+                  ? `Marque de ${MIN_COMPARAR} a ${MAX_COMPARAR} candidatos para comparar lado a lado.`
+                  : `${selecionados.length} selecionado${selecionados.length === 1 ? '' : 's'}` +
+                    (selecionados.length >= MAX_COMPARAR ? ` (máximo de ${MAX_COMPARAR})` : '')}
+              </span>
+              <div className="comparar-barra-acoes">
+                {selecionados.length > 0 && (
+                  <button type="button" className="botao-secundario" onClick={() => setSelecionados([])}>
+                    Limpar
+                  </button>
+                )}
+                <button type="button" onClick={comparar} disabled={selecionados.length < MIN_COMPARAR}>
+                  Comparar
+                </button>
+              </div>
+            </div>
           )}
         </>
       )}

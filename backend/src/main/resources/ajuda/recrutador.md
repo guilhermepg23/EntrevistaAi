@@ -48,6 +48,9 @@ No detalhe do teste, a seção "Resultados" lista quem começou o teste, com and
 - Dá para ordenar por maior nota ou mais recentes e filtrar por recomendação.
 - Clique num candidato para ver o resultado completo: o relatório da IA (nota, nível, pontos fortes e de melhoria) e cada pergunta com a resposta e a avaliação.
 - **Integridade:** no teste, o candidato não consegue colar nem arrastar texto no campo de resposta, e é avisado antes de começar. O resultado mostra um quadro "Integridade" com o total de tentativas de colar e de saídas da aba (com o tempo fora), e cada resposta traz uma linha como "Tentou colar 2 vezes · Saiu da aba 1 vez (40 s fora) · Respondeu em 2 min". Na lista, quem teve alerta aparece com "⚠ N respostas com sinal de cola". São indícios medidos no navegador do candidato, não prova: trocar de aba pode ter outro motivo. Testes feitos antes dessa função não têm esses dados.
+- **Comparar:** marque de 2 a 4 candidatos na lista de resultados e clique em "Comparar". A comparação mostra, lado a lado, a situação, a nota, a recomendação, o nível, a integridade, o resumo, os pontos fortes e de melhoria e a nota média por tópico. As perguntas são geradas pela IA para cada candidato, então nem todos passam pelos mesmos tópicos (aparece "—").
+- **Exportar:** "Exportar CSV", no topo dos resultados, baixa uma planilha com uma linha por candidato (nome, email, situação, datas, perguntas respondidas, nota, recomendação, nível e respostas com alerta de integridade). Abre direto no Excel e no Google Planilhas.
+- **PDF:** no resultado de um candidato ou na comparação, "Imprimir / salvar PDF" abre a impressão do navegador; escolha "Salvar como PDF" como destino.
 - O relatório é gerado sozinho quando o candidato termina, e pode levar alguns instantes ("Relatório em preparo").
 - Qualquer membro da empresa vê os resultados de todos os testes da empresa.
 - A recomendação é uma sugestão da IA para apoiar a decisão, não uma decisão automática.

@@ -3,6 +3,9 @@
   --color-surface: #ffffff;
   --color-surface-alt: #f8f8fc;
   --color-border: #e4e5ec;
+  /* Borda dos campos de formulário: 3:1 contra o branco (e o fundo alternativo),
+     o mínimo para enxergar onde o campo está. A --color-border é para cartões. */
+  --color-input-border: #8a8f9e;
   --color-text: #171923;
   --color-text-muted: #646978;
   --color-primary: #4f46e5;
@@ -79,7 +82,7 @@ input, select, textarea {
   font-family: inherit;
   font-size: 0.95rem;
   padding: 0.6rem 0.8rem;
-  border: 1.5px solid var(--color-border);
+  border: 1.5px solid var(--color-input-border);
   border-radius: var(--radius-sm);
   background: var(--color-surface);
   color: var(--color-text);
@@ -4394,4 +4397,177 @@ p.convite-prazo-curto {
   gap: 0.5rem;
   font-weight: 500;
   cursor: pointer;
+}
+
+/* Item 10: comparar candidatos e exportar. */
+.resultados-cabecalho {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.resultados-cabecalho h2 {
+  margin: 0;
+}
+
+.resultados-cabecalho button,
+.comparar-barra button {
+  padding: 0.45rem 0.9rem;
+  font-size: 0.85rem;
+}
+
+.resultado-selecao {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  accent-color: var(--color-primary);
+  cursor: pointer;
+}
+
+.comparar-barra {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.6rem 1rem;
+  margin-top: 1rem;
+  padding: 0.7rem 1rem;
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-alt);
+  border: 1px solid var(--color-border);
+  font-size: 0.88rem;
+  color: var(--color-text-muted);
+}
+
+.comparar-barra-acoes {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.comparacao-page {
+  max-width: 1200px;
+}
+
+.comparacao-tabela-wrapper {
+  overflow-x: auto;
+  margin: 1rem 0;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+}
+
+.comparacao-tabela {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.88rem;
+}
+
+.comparacao-tabela th,
+.comparacao-tabela td {
+  padding: 0.7rem 0.9rem;
+  border-bottom: 1px solid var(--color-border);
+  text-align: left;
+  vertical-align: top;
+}
+
+.comparacao-tabela thead th {
+  background: var(--color-surface-alt);
+  min-width: 200px;
+}
+
+.comparacao-tabela thead th:first-child,
+.comparacao-tabela tbody th[scope='row'] {
+  min-width: 140px;
+  width: 160px;
+  color: var(--color-text-muted);
+  font-weight: 600;
+}
+
+.comparacao-tabela thead a {
+  font-weight: 700;
+}
+
+.comparacao-email {
+  display: block;
+  font-weight: 400;
+  font-size: 0.8rem;
+  color: var(--color-text-muted);
+}
+
+.comparacao-tabela ul {
+  margin: 0;
+  padding-left: 1.1rem;
+}
+
+.comparacao-tabela li + li {
+  margin-top: 0.25rem;
+}
+
+.comparacao-nota {
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+}
+
+.comparacao-vazio {
+  color: var(--color-text-muted);
+}
+
+.comparacao-secao th {
+  background: var(--color-surface-alt);
+  color: var(--color-text);
+  font-weight: 700;
+}
+
+.comparacao-nota-rodape {
+  font-size: 0.82rem;
+}
+
+/* Imprimir / salvar PDF (resultado do candidato e comparação): só o conteúdo,
+   sem topo, botões nem o chat de ajuda. */
+@media print {
+  .app-header,
+  .app-topo,
+  .ajuda,
+  .nao-imprimir,
+  .transcript-toggle {
+    display: none !important;
+  }
+
+  body {
+    background: white;
+  }
+
+  .report-page,
+  .comparacao-page {
+    max-width: none;
+    padding: 0;
+  }
+
+  .comparacao-tabela-wrapper {
+    overflow: visible;
+    border: none;
+  }
+
+  .comparacao-tabela thead th {
+    min-width: 0;
+  }
+
+  .comparacao-tabela tr,
+  .chat-bubble,
+  .integridade-resumo {
+    break-inside: avoid;
+  }
+
+  .bubble-candidato .bubble-content {
+    color: var(--color-text);
+    background: var(--color-surface-alt);
+    border: 1px solid var(--color-border);
+  }
+
+  .bubble-candidato p.integridade-resposta {
+    color: var(--color-text);
+    background: var(--color-surface);
+  }
 }

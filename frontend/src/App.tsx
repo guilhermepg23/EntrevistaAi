@@ -21,6 +21,7 @@ import { AssessmentDetailPage } from './pages/AssessmentDetailPage';
 import { AssessmentInvitePage } from './pages/AssessmentInvitePage';
 import { CandidateInvitesPage } from './pages/CandidateInvitesPage';
 import { CandidateResultPage } from './pages/CandidateResultPage';
+import { ComparacaoCandidatosPage } from './pages/ComparacaoCandidatosPage';
 import { NaoEncontradoPage } from './pages/NaoEncontradoPage';
 import { LandingPage } from './pages/LandingPage';
 import { useAuth } from './hooks/useAuth';
@@ -56,6 +57,7 @@ export function App() {
         <Route path="/empresa/testes" element={<ProtectedRoute tipo="RECRUTADOR"><AssessmentsPage /></ProtectedRoute>} />
         <Route path="/empresa/testes/novo" element={<ProtectedRoute tipo="RECRUTADOR"><AssessmentFormPage /></ProtectedRoute>} />
         <Route path="/empresa/testes/:id" element={<ProtectedRoute tipo="RECRUTADOR"><AssessmentDetailPage /></ProtectedRoute>} />
+        <Route path="/empresa/testes/:id/comparar" element={<ProtectedRoute tipo="RECRUTADOR"><ComparacaoCandidatosPage /></ProtectedRoute>} />
         <Route path="/empresa/testes/:id/candidatos/:interviewId" element={<ProtectedRoute tipo="RECRUTADOR"><CandidateResultPage /></ProtectedRoute>} />
         <Route path="/empresa/testes/:id/editar" element={<ProtectedRoute tipo="RECRUTADOR"><AssessmentFormPage /></ProtectedRoute>} />
         <Route path="/empresa/equipe" element={<ProtectedRoute tipo="RECRUTADOR"><TeamPage /></ProtectedRoute>} />

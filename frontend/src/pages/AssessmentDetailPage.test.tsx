@@ -5,6 +5,18 @@ import { AssessmentDetailPage } from './AssessmentDetailPage';
 import { renderWithProviders } from '../test-utils';
 import { assessmentApi } from '../api/assessmentApi';
 import type { Assessment, AssessmentInvite, AssessmentResult } from '../types/interview';
+import { baixarArquivo } from '../lib/exportar';
+
+const navigateSpy = vi.fn();
+vi.mock('react-router-dom', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('react-router-dom')>();
+  return { ...actual, useNavigate: () => navigateSpy };
+});
+
+vi.mock('../lib/exportar', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../lib/exportar')>();
+  return { ...actual, baixarArquivo: vi.fn() };
+});
 
 vi.mock('../api/assessmentApi', () => ({
   assessmentApi: { get: vi.fn(), invites: vi.fn(), results: vi.fn(), invite: vi.fn(), cancelInvite: vi.fn(), archive: vi.fn() },
@@ -144,6 +156,35 @@ describe('AssessmentDetailPage', () => {
 
       await user.selectOptions(screen.getByLabelText('Recomendação'), 'SEM_NOTA');
       expect(nomesNaOrdem()).toEqual(['Caio']);
+    });
+
+    it('marca de 2 a 4 candidatos e abre a comparação', async () => {
+      const user = userEvent.setup();
+      navigateSpy.mockReset();
+      vi.mocked(assessmentApi.results).mockResolvedValue(resultados);
+      render();
+
+      const comparar = await screen.findByRole('button', { name: 'Comparar' });
+      expect(comparar).toBeDisabled();
+      await user.click(screen.getByLabelText('Selecionar Bia para comparar'));
+      expect(comparar).toBeDisabled();
+      await user.click(screen.getByLabelText('Selecionar Ana para comparar'));
+      expect(screen.getByText('2 selecionados')).toBeInTheDocument();
+
+      await user.click(comparar);
+      expect(navigateSpy).toHaveBeenCalledWith('/empresa/testes/as-1/comparar?c=int-2,int-1');
+    });
+
+    it('exporta a lista em CSV com o nome do teste', async () => {
+      const user = userEvent.setup();
+      vi.mocked(assessmentApi.results).mockResolvedValue(resultados);
+      render();
+
+      await user.click(await screen.findByRole('button', { name: 'Exportar CSV' }));
+
+      const [conteudo, nome] = vi.mocked(baixarArquivo).mock.calls[0];
+      expect(nome).toBe('resultados-back-end-java.csv');
+      expect(conteudo.split('\r\n')[1]).toMatch(/^Bia;/);
     });
   });
 });

@@ -79,7 +79,12 @@ export function CandidateResultPage() {
         </>
       )}
 
-      <div className="report-acoes">{voltar}</div>
+      <div className="report-acoes nao-imprimir">
+        <button type="button" className="botao-secundario" onClick={() => window.print()}>
+          Imprimir / salvar PDF
+        </button>
+        {voltar}
+      </div>
     </div>
   );
 }
