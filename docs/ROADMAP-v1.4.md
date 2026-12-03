@@ -149,3 +149,5 @@ Itens que dá para desenvolver sem LGPD e sem email, com o esforço estimado:
 - **PDF:** botão "Imprimir / salvar PDF" no resultado do candidato e na comparação, com `@media print` que esconde o topo, os botões e o chat de ajuda.
 - **Junto:** borda dos campos de formulário mais escura (`--color-input-border`, 3,2:1), pedido do usuário; base de ajuda do recrutador atualizada.
 - **Verificação:** front 395 testes, build ok. Visual da comparação conferido com captura do Edge headless num HTML estático; a impressão não foi vista.
+
+**Publicado como v1.7.0 em 2026-12-03** (tag `v1.7.0`), com os itens 8 (metas, sequência e lembretes) e 10 (comparar e exportar) e o layout novo da página inicial.

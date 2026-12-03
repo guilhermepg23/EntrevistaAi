@@ -263,6 +263,22 @@ Planos e decisões em [docs/ROADMAP-v1.4.md](docs/ROADMAP-v1.4.md).
 
 Planos e decisões em [docs/ROADMAP-v1.4.md](docs/ROADMAP-v1.4.md) (itens 9 e 6).
 
+## v1.7: metas, lembretes, comparar candidatos e página inicial nova
+
+- **Metas e sequência:** bloco "Seu ritmo" na página inicial do candidato, com os dias
+  seguidos de treino e uma meta (objetivo, data e treinos até lá) salva no servidor
+  (`GET/PUT/DELETE /interviews/meta`, migration V14).
+- **Lembretes por email** da meta e da sequência, pela Brevo, no máximo um por dia e
+  desligáveis na meta. O workflow `.github/workflows/lembretes.yml` chama
+  `POST /jobs/lembretes` todo dia (cabeçalho `X-Job-Token` = `JOBS_TOKEN`), porque o Render
+  grátis dorme.
+- **Comparar e exportar:** de 2 a 4 candidatos de um teste lado a lado, "Exportar CSV" com o
+  resumo por candidato e "Imprimir / salvar PDF" no resultado e na comparação.
+- **Página inicial do candidato** mais larga e equilibrada (formulário em 2/3, treinos na
+  lateral), com "Como funciona" para quem ainda não treinou.
+
+Planos e decisões em [docs/ROADMAP-v1.4.md](docs/ROADMAP-v1.4.md) (itens 8 e 10).
+
 ## Deploy
 
 Publicado e validado ponta a ponta em produção:
@@ -297,7 +313,7 @@ Publicado e validado ponta a ponta em produção:
 
 ## Próximos passos
 
-A v1.6.0 está no ar, com a integridade no teste de empresa e as perguntas em voz alta. As próximas ideias, por bloco e em ordem de prioridade, estão em
+A v1.7.0 está no ar, com metas, lembretes por email, comparação de candidatos e a página inicial nova. As próximas ideias, por bloco e em ordem de prioridade, estão em
 [docs/ROADMAP-v1.4.md](docs/ROADMAP-v1.4.md).
 
 Pendências:
