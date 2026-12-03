@@ -47,6 +47,7 @@ No detalhe do teste, em "Convidar candidato":
 No detalhe do teste, a seção "Resultados" lista quem começou o teste, com andamento, nota, recomendação e nível.
 - Dá para ordenar por maior nota ou mais recentes e filtrar por recomendação.
 - Clique num candidato para ver o resultado completo: o relatório da IA (nota, nível, pontos fortes e de melhoria) e cada pergunta com a resposta e a avaliação.
+- **Integridade:** no teste, o candidato não consegue colar nem arrastar texto no campo de resposta, e é avisado antes de começar. O resultado mostra um quadro "Integridade" com o total de tentativas de colar e de saídas da aba (com o tempo fora), e cada resposta traz uma linha como "Tentou colar 2 vezes · Saiu da aba 1 vez (40 s fora) · Respondeu em 2 min". Na lista, quem teve alerta aparece com "⚠ N respostas com sinal de cola". São indícios medidos no navegador do candidato, não prova: trocar de aba pode ter outro motivo. Testes feitos antes dessa função não têm esses dados.
 - O relatório é gerado sozinho quando o candidato termina, e pode levar alguns instantes ("Relatório em preparo").
 - Qualquer membro da empresa vê os resultados de todos os testes da empresa.
 - A recomendação é uma sugestão da IA para apoiar a decisão, não uma decisão automática.

@@ -4255,3 +4255,143 @@ p.convite-prazo-curto {
   color: var(--color-text-muted);
   cursor: pointer;
 }
+
+/* Item 8: "Seu ritmo" (sequência de dias e meta de treinos) na página inicial. */
+.ritmo {
+  grid-column: 1 / -1;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  padding: 1.25rem 1.75rem;
+  box-shadow: var(--shadow-sm);
+}
+
+.ritmo h2 {
+  margin: 0 0 0.75rem;
+  font-size: 1.05rem;
+}
+
+.ritmo-grade {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+  gap: 1.5rem;
+}
+
+@media (max-width: 780px) {
+  .ritmo-grade {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.ritmo-bloco {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  min-width: 0;
+}
+
+.ritmo-numero,
+.ritmo-meta-titulo,
+.ritmo-dica {
+  margin: 0;
+}
+
+.ritmo-numero strong {
+  font-family: var(--font-display);
+  font-size: 1.6rem;
+  color: var(--color-primary);
+}
+
+.ritmo-recorde,
+.ritmo-meta-titulo span,
+.ritmo-dica {
+  color: var(--color-text-muted);
+  font-size: 0.88rem;
+}
+
+.ritmo-semana {
+  display: flex;
+  gap: 0.4rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.ritmo-dia {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--color-text-muted);
+  background: var(--color-surface-alt);
+  border: 1.5px solid var(--color-border);
+}
+
+.ritmo-dia-feito {
+  color: white;
+  background: var(--color-primary);
+  border-color: var(--color-primary);
+}
+
+.ritmo-barra {
+  height: 10px;
+  border-radius: 999px;
+  background: var(--color-surface-alt);
+  border: 1px solid var(--color-border);
+  overflow: hidden;
+}
+
+.ritmo-barra span {
+  display: block;
+  height: 100%;
+  background: var(--color-primary-gradient);
+  transition: width 0.3s ease;
+}
+
+.ritmo-barra-cumprida span {
+  background: var(--color-success);
+}
+
+.ritmo-acoes {
+  display: flex;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+}
+
+.ritmo-acoes button {
+  padding: 0.45rem 0.9rem;
+  font-size: 0.85rem;
+}
+
+.ritmo-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.ritmo-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--color-text-muted);
+}
+
+.ritmo-form-linha {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 0.75rem;
+}
+
+.ritmo-form label.ritmo-check {
+  flex-direction: row;
+  align-items: center;
+  gap: 0.5rem;
+  font-weight: 500;
+  cursor: pointer;
+}

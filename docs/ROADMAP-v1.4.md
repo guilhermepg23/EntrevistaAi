@@ -114,3 +114,26 @@ Itens que dá para desenvolver sem LGPD e sem email, com o esforço estimado:
 - **Verificação:** front 375 testes, build ok. Não ouvido num navegador de verdade (o teste usa um `speechSynthesis` falso).
 
 **Publicado como v1.6.0 em 2026-12-02** (tag `v1.6.0`), com os itens 9 e 6, depois de o usuário testar em produção.
+
+### Item 8: metas e sequência de treinos, implementado em 2026-12-02
+
+**Decisões do usuário:** meta com data e quantidade de treinos (uma por vez), sequência contada por treino concluído, meta salva no servidor.
+
+- **Banco (V14):** `metas_treino`, uma linha por candidato (`user_id` como chave, `on delete cascade`): `titulo`, `data_alvo`, `treinos_alvo` (1 a 50) e `criado_em`.
+- **API:** `GET /interviews/meta` (204 sem meta), `PUT /interviews/meta` (cria ou edita; editar mantém `criado_em`, então o progresso não zera) e `DELETE /interviews/meta`. A data precisa ser de hoje até 1 ano à frente, no fuso de Brasília (o Render roda em UTC; `Clock` injetável em `config/ClockConfig`). Só candidato.
+- **Front:** bloco "Seu ritmo" no topo da página inicial (`components/MetaESequencia.tsx`). A sequência e o progresso saem da lista de treinos que a página já carrega (`lib/progresso.ts`), no fuso do navegador: dias seguidos (a sequência continua valendo até o fim do dia sem treino), recorde, os últimos 7 dias, e a meta com contagem regressiva, barra e "X de Y treinos". Testes de empresa não contam.
+- **Fora desta versão:** lembretes por email (dependem da Brevo).
+- **Verificação:** back 322 (5 pulados, Docker desligado, então a V14 não rodou num Postgres), front 386, build ok. Visual conferido com captura do Edge headless num HTML estático com o CSS do build; não visto no app rodando.
+
+### Item 8, extra: lembretes por email, implementado em 2026-12-03
+
+**Decisões do usuário:** lembretes da meta e da sequência; ligados por padrão ao criar a meta, com opção de desligar.
+
+- **Quem recebe:** só candidato com meta ainda não vencida e lembretes ligados. Sem meta, nenhum email.
+- **Regras (`LembreteService.decidir`, dias de Brasília):** no máximo um email por dia, nesta prioridade: véspera da data; sequência de 2 ou mais dias que quebra se não treinar hoje; ritmo atrasado (menos treinos do que o proporcional ao tempo decorrido), este no máximo a cada 3 dias. Todo email diz como desligar.
+- **Banco:** colunas `lembretes`, `ultimo_lembrete_em` e `ultimo_lembrete_ritmo_em` na própria V14 (ela ainda não tinha rodado em lugar nenhum).
+- **Agendamento:** o Render grátis dorme, então não há `@Scheduled`. O workflow `.github/workflows/lembretes.yml` roda todo dia às 20:00 UTC (17:00 em Brasília) e chama `POST /jobs/lembretes` com o cabeçalho `X-Job-Token`. Sem `JOBS_TOKEN` configurado, o endpoint responde 403 e o workflow não faz nada.
+- **Para funcionar em produção (com o usuário):** gerar um valor aleatório e pôr o mesmo em `JOBS_TOKEN` no Render e no secret `JOBS_TOKEN` do GitHub; configurar a Brevo no Render (`BREVO_API_KEY` e `MAIL_FROM` verificado). Sem a Brevo, o job roda e não envia nada.
+- **Front:** caixa "Receber lembretes por email" no formulário da meta e "Lembretes por email ligados/desligados" no bloco.
+- **Base de ajuda do chatbot:** atualizada com a voz, a meta, os lembretes e a integridade (que tinham ficado de fora na v1.6.0).
+- **Verificação:** back 336 (5 pulados, Docker desligado), front 386, build ok.

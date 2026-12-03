@@ -71,3 +71,7 @@ services:
         sync: false
       - key: MAIL_FROM_NAME
         sync: false
+      # Segredo das tarefas agendadas (lembretes por email), o mesmo valor do
+      # secret JOBS_TOKEN do GitHub (ver .github/workflows/lembretes.yml).
+      - key: JOBS_TOKEN
+        sync: false

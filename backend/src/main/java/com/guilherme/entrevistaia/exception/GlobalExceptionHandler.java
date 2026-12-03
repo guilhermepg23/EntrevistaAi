@@ -138,6 +138,12 @@ public class GlobalExceptionHandler {
             .body(new ErrorResponse(ex.getErrorCode(), ex.getMessage()));
     }
 
+    @ExceptionHandler(MetaRuleException.class)
+    public ResponseEntity<ErrorResponse> handleMetaRule(MetaRuleException ex) {
+        log.info("[{}] {}", ex.getErrorCode(), ex.getMessage());
+        return ResponseEntity.badRequest().body(new ErrorResponse(ex.getErrorCode(), ex.getMessage()));
+    }
+
     @ExceptionHandler(CpfRequiredException.class)
     public ResponseEntity<ErrorResponse> handleCpfRequired(CpfRequiredException ex) {
         log.info("[{}] {}", ex.getErrorCode(), ex.getMessage());

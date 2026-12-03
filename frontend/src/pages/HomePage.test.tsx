@@ -15,7 +15,7 @@ vi.mock('react-router-dom', async (importOriginal) => {
 vi.mock('../api/interviewApi', () => ({
   interviewApi: {
     history: vi.fn(), start: vi.fn(), uploadResume: vi.fn(),
-    assessmentInvites: vi.fn(), pontosFracos: vi.fn(),
+    assessmentInvites: vi.fn(), pontosFracos: vi.fn(), meta: vi.fn(), salvarMeta: vi.fn(), removerMeta: vi.fn(),
   },
 }));
 
@@ -44,6 +44,7 @@ describe('HomePage', () => {
   beforeEach(() => {
     navigateSpy.mockReset();
     vi.mocked(interviewApi.history).mockReset().mockResolvedValue([]);
+    vi.mocked(interviewApi.meta).mockReset().mockResolvedValue(null);
     vi.mocked(interviewApi.start).mockReset();
     vi.mocked(interviewApi.uploadResume).mockReset().mockResolvedValue(undefined as never);
     vi.mocked(interviewApi.assessmentInvites).mockReset().mockResolvedValue([]);

@@ -89,6 +89,9 @@ app:
   # Base do front-end, usada pra montar o link do email de recuperação de senha
   # (<base>/redefinir-senha?token=...). Em produção aponta pra URL da Vercel.
   frontend-base-url: ${FRONTEND_BASE_URL:http://localhost:5173}
+  # Segredo das tarefas agendadas chamadas pelo GitHub Actions (POST /jobs/*,
+  # cabeçalho X-Job-Token). Vazio desliga as tarefas.
+  jobs-token: ${JOBS_TOKEN:}
   mail:
     # Chave da API da Brevo (email por HTTPS). Com ela, todos os emails saem
     # pela Brevo; sem ela, pelo SMTP (MAIL_HOST) ou não saem (ver mail/EmailSender).

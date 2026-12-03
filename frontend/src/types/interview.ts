@@ -404,3 +404,14 @@ export interface SinaisIntegridade {
   segundosFora: number | null;
   segundosResposta: number | null;
 }
+
+// Meta de treinos do candidato (GET/PUT /interviews/meta). dataAlvo é
+// 'AAAA-MM-DD'; o progresso é contado no front (ver lib/progresso).
+export interface MetaTreino {
+  titulo: string;
+  dataAlvo: string;
+  treinosAlvo: number;
+  criadoEm: string;
+  // Lembretes por email da meta e da sequência (no máximo um por dia).
+  lembretes: boolean;
+}

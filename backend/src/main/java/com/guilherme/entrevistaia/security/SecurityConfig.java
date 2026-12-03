@@ -71,6 +71,9 @@ public class SecurityConfig {
                 // a leitura é pública; o aceite fica em /interviews/invites/**.
                 .requestMatchers(HttpMethod.GET, "/auth/assessment-invites/**").permitAll()
                 .requestMatchers("/health").permitAll()
+                // Tarefas agendadas (GitHub Actions): autenticadas pelo X-Job-Token
+                // no próprio JobsController, não por usuário.
+                .requestMatchers(HttpMethod.POST, "/jobs/**").permitAll()
                 .requestMatchers("/swagger-ui/**", "/swagger-ui.html", "/v3/api-docs/**").permitAll()
                 .requestMatchers("/interviews/public/**").permitAll()
                 // Logo da empresa: aparece no convite de teste, aberto antes do login.

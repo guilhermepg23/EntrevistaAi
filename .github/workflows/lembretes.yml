@@ -1,0 +1,48 @@
+name: Lembretes por email
+
+# Lembretes da meta e da sequência de treinos (v1.4, item 8). O Render grátis
+# dorme depois de 15 min sem uso, então um agendamento dentro do backend não
+# seria confiável: este workflow acorda o backend uma vez por dia e chama
+# POST /jobs/lembretes, autenticado pelo secret JOBS_TOKEN (o mesmo valor da
+# variável JOBS_TOKEN no Render).
+#
+# Horário: 20:00 UTC (17:00 em Brasília), para o lembrete de sequência chegar
+# com o dia ainda aberto. O cron do GitHub pode atrasar; tudo bem, o backend
+# manda no máximo um email por dia por candidato.
+
+on:
+  schedule:
+    - cron: "0 20 * * *"
+  workflow_dispatch: {}
+
+jobs:
+  lembretes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Envia os lembretes do dia
+        env:
+          BACKEND_URL: https://entrevista-ia-backend.onrender.com
+          JOBS_TOKEN: ${{ secrets.JOBS_TOKEN }}
+        run: |
+          if [ -z "$JOBS_TOKEN" ]; then
+            echo "Secret JOBS_TOKEN não configurado; nada a fazer."
+            exit 0
+          fi
+          # Cold start do Render: tenta por até ~10 minutos.
+          for i in $(seq 1 20); do
+            code=$(curl -s -o body.txt -w "%{http_code}" --max-time 60 -X POST \
+              -H "X-Job-Token: $JOBS_TOKEN" "$BACKEND_URL/jobs/lembretes" || true)
+            echo "tentativa $i: HTTP $code"
+            if [ "$code" = "200" ]; then
+              cat body.txt; echo
+              exit 0
+            fi
+            if [ "$code" = "403" ]; then
+              echo "Token recusado: confira se JOBS_TOKEN é igual no GitHub e no Render."
+              exit 1
+            fi
+            sleep 10
+          done
+          echo "O backend não respondeu em ~10 minutos."
+          exit 1

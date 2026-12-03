@@ -1,4 +1,4 @@
-import type { AnswerSubmission, CandidateAssessmentInvite, FeedbackReport, Interview, PontosFracosRecorrentes, PublicReport, Question, ResumeAnalysis, ResumeReview, SinaisIntegridade, TipoEntrevista, TranscriptItem } from '../types/interview';
+import type { AnswerSubmission, CandidateAssessmentInvite, FeedbackReport, Interview, MetaTreino, PontosFracosRecorrentes, PublicReport, Question, ResumeAnalysis, ResumeReview, SinaisIntegridade, TipoEntrevista, TranscriptItem } from '../types/interview';
 import { API_BASE, apiFetch, authHeaders, authHeadersMultipart, handleResponse } from './client';
 import { lerEventosSse } from './sse';
 
@@ -147,6 +147,25 @@ export const interviewApi = {
     if (res.status === 404) return null;
     return handleResponse<ResumeAnalysis>(res);
   },
+
+  // Meta de treinos: null quando o candidato não tem (204).
+  meta: async (): Promise<MetaTreino | null> => {
+    const res = await apiFetch(`${API_BASE}/interviews/meta`, { headers: authHeaders() });
+    return (await handleResponse<MetaTreino | undefined>(res)) ?? null;
+  },
+
+  salvarMeta: (meta: { titulo: string; dataAlvo: string; treinosAlvo: number; lembretes: boolean }) =>
+    apiFetch(`${API_BASE}/interviews/meta`, {
+      method: 'PUT',
+      headers: authHeaders(),
+      body: JSON.stringify(meta),
+    }).then(res => handleResponse<MetaTreino>(res)),
+
+  removerMeta: () =>
+    apiFetch(`${API_BASE}/interviews/meta`, {
+      method: 'DELETE',
+      headers: authHeaders(),
+    }).then(res => handleResponse<void>(res)),
 
   abandon: (interviewId: string) =>
     apiFetch(`${API_BASE}/interviews/${interviewId}/abandon`, {

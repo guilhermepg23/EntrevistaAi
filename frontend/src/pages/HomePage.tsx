@@ -5,6 +5,7 @@ import { interviewApi } from '../api/interviewApi';
 import { ErroCarga } from '../components/ErroCarga';
 import { EvolucaoNotas } from '../components/EvolucaoNotas';
 import { PontosFracosRecorrentes } from '../components/PontosFracosRecorrentes';
+import { MetaESequencia } from '../components/MetaESequencia';
 import { Carregando, HintServidor } from '../components/HintServidor';
 import { conviteEmAberto } from './CandidateInvitesPage';
 import type { Interview, TipoEntrevista } from '../types/interview';
@@ -95,6 +96,8 @@ export function HomePage() {
           <span className="aviso-convites-acao">Ver convites →</span>
         </Link>
       )}
+
+      {!carregandoHistorico && !erroHistorico && <MetaESequencia treinos={historico} />}
 
       <section className="start-interview">
         <h1>Nova entrevista</h1>
