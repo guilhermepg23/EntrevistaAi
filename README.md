@@ -249,6 +249,20 @@ Planos e decisões em [docs/ROADMAP-v1.2.md](docs/ROADMAP-v1.2.md) (etapas 3 a 5
 
 Planos e decisões em [docs/ROADMAP-v1.4.md](docs/ROADMAP-v1.4.md).
 
+## v1.6: integridade no teste e perguntas em voz alta
+
+- **Integridade no teste de empresa:** colar e arrastar texto no campo de resposta ficam
+  bloqueados, e cada resposta guarda as tentativas de colar, as saídas da aba ou da
+  janela, o tempo fora e o tempo até o envio (`integridade` em
+  `POST /interviews/questions/{id}/answer`, migration V13). O recrutador vê um quadro no
+  resultado do candidato, uma linha em cada resposta e `respostasComAlerta` na lista. O
+  candidato é avisado antes do teste. No treino nada muda.
+- **Perguntas em voz alta:** alto-falante em cada pergunta e a opção "Ler as perguntas em
+  voz alta" no chat, no treino e no teste. Usa a voz do navegador (`speechSynthesis`); a
+  fonte fica em `frontend/src/lib/voz.ts` para trocar pela OpenAI depois.
+
+Planos e decisões em [docs/ROADMAP-v1.4.md](docs/ROADMAP-v1.4.md) (itens 9 e 6).
+
 ## Deploy
 
 Publicado e validado ponta a ponta em produção:
@@ -283,7 +297,7 @@ Publicado e validado ponta a ponta em produção:
 
 ## Próximos passos
 
-A v1.5.0 está no ar, com a entrevista comportamental (método STAR). As próximas ideias, por bloco e em ordem de prioridade, estão em
+A v1.6.0 está no ar, com a integridade no teste de empresa e as perguntas em voz alta. As próximas ideias, por bloco e em ordem de prioridade, estão em
 [docs/ROADMAP-v1.4.md](docs/ROADMAP-v1.4.md).
 
 Pendências:

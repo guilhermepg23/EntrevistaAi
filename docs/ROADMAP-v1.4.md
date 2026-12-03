@@ -112,3 +112,5 @@ Itens que dá para desenvolver sem LGPD e sem email, com o esforço estimado:
 - **Voz:** prefere uma pt-BR "Natural"/"Online" (Edge, Chrome), depois Google, depois qualquer pt-BR. Lê frase por frase, porque o Chrome corta falas longas (~15 s) nas vozes online.
 - **Front:** alto-falante em cada pergunta (`components/BotaoOuvir.tsx`, vira "parar" durante a leitura; aparece também na transcrição do relatório) e a opção "Ler as perguntas em voz alta" no topo do chat, salva no navegador (`localStorage`). Com ela ligada, cada pergunta nova é lida uma vez. Gravar a resposta, enviar ou sair da tela param a leitura (senão o microfone capta a voz). Sem síntese de voz no navegador, nada aparece.
 - **Verificação:** front 375 testes, build ok. Não ouvido num navegador de verdade (o teste usa um `speechSynthesis` falso).
+
+**Publicado como v1.6.0 em 2026-12-02** (tag `v1.6.0`), com os itens 9 e 6, depois de o usuário testar em produção.
