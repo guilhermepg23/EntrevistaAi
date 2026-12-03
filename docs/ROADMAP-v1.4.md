@@ -161,5 +161,7 @@ Itens que dá para desenvolver sem LGPD e sem email, com o esforço estimado:
 - **Desistência (pedido do usuário antes do commit):** "Sair do teste" num teste de empresa publica `InterviewAbandonedEvent`; o listener manda "<candidato> desistiu do teste" com quantas perguntas respondeu e o link. A mesma caixa liga e desliga os dois avisos.
 - **Não avisa** se o aviso estiver desligado, se a conta de quem criou foi excluída ou se essa pessoa saiu da empresa.
 - **API:** `PUT /assessments/{id}/aviso-conclusao` com `{ "ligado": bool }`; 403 `ASSESSMENT_NOT_CREATOR` para quem não criou. `AssessmentResponse` ganhou `criadoPorMim` e `avisarConclusao`.
-- **Front:** caixa "Avisar por email quando um candidato terminar ou desistir" no detalhe do teste, só para quem criou; os colegas veem "Quando um candidato termina, <nome> recebe um aviso por email."
+- **Front:** caixa "Avisar por email quando um candidato terminar ou desistir" no detalhe do teste, só para quem criou; os colegas veem "Quando um candidato termina ou desiste, <nome> recebe um aviso por email."
 - **Verificação:** back 350 (5 pulados, Docker desligado: V15 não rodou num Postgres), front 400, build ok.
+
+**Publicado como v1.8.0 em 2026-12-03** (tag `v1.8.0`), com o item 11 (avisos de conclusão e desistência), testado pelo usuário em produção.

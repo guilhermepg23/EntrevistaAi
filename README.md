@@ -279,6 +279,17 @@ Planos e decisões em [docs/ROADMAP-v1.4.md](docs/ROADMAP-v1.4.md) (itens 9 e 6)
 
 Planos e decisões em [docs/ROADMAP-v1.4.md](docs/ROADMAP-v1.4.md) (itens 8 e 10).
 
+## v1.8: aviso ao recrutador por email
+
+- **Candidato terminou ou desistiu:** quem criou o teste recebe um email quando um candidato
+  conclui (com a nota e a recomendação da IA) ou sai no meio (com quantas perguntas
+  respondeu), com o link para o resultado.
+- **Liga e desliga por teste:** caixa "Avisar por email quando um candidato terminar ou
+  desistir" no detalhe do teste, só para quem o criou (`PUT /assessments/{id}/aviso-conclusao`,
+  migration V15); os colegas da empresa veem para quem vai o aviso.
+
+Planos e decisões em [docs/ROADMAP-v1.4.md](docs/ROADMAP-v1.4.md) (item 11).
+
 ## Deploy
 
 Publicado e validado ponta a ponta em produção:
@@ -313,7 +324,7 @@ Publicado e validado ponta a ponta em produção:
 
 ## Próximos passos
 
-A v1.7.0 está no ar, com metas, lembretes por email, comparação de candidatos e a página inicial nova. As próximas ideias, por bloco e em ordem de prioridade, estão em
+A v1.8.0 está no ar, com o aviso por email a quem criou o teste quando um candidato termina ou desiste. As próximas ideias, por bloco e em ordem de prioridade, estão em
 [docs/ROADMAP-v1.4.md](docs/ROADMAP-v1.4.md).
 
 Pendências:
