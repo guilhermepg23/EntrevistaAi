@@ -60,6 +60,11 @@ public class Assessment {
     @OrderBy("ordem ASC")
     private List<AssessmentQuestion> perguntasFixas = new ArrayList<>();
 
+    // Email a quem criou o teste quando um candidato termina (ver
+    // AvisoConclusaoService). Só quem criou pode desligar.
+    @Column(nullable = false)
+    private boolean avisarConclusao = true;
+
     // Ainda dá pra convidar e fazer o teste: ativo e dentro da validade.
     public boolean aberto() {
         return status == AssessmentStatus.ATIVO && expiraEm.isAfter(OffsetDateTime.now());
@@ -70,6 +75,14 @@ public class Assessment {
 
     public Company getCompany() { return company; }
     public void setCompany(Company company) { this.company = company; }
+
+    public boolean isAvisarConclusao() { return avisarConclusao; }
+    public void setAvisarConclusao(boolean avisarConclusao) { this.avisarConclusao = avisarConclusao; }
+
+    // Quem criou o teste é esta pessoa (a conta pode ter sido excluída: null).
+    public boolean criadoPor(User user) {
+        return criadoPor != null && user != null && criadoPor.getId().equals(user.getId());
+    }
 
     public User getCriadoPor() { return criadoPor; }
     public void setCriadoPor(User criadoPor) { this.criadoPor = criadoPor; }

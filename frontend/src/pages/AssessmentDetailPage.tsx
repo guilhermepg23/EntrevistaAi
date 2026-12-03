@@ -133,6 +133,7 @@ export function AssessmentDetailPage() {
             <p>{teste.descricaoVaga}</p>
           </details>
         )}
+        <AvisoConclusao teste={teste} onAlterado={setTeste} />
         {!teste.editavel && teste.aberto && (
           <p className="hint-campo hint-sem-margem">
             Um candidato já começou, então o teste não pode mais ser editado.
@@ -223,6 +224,47 @@ function andamento(r: AssessmentResult): string {
 
 // Painel de resultados: quem aceitou o convite, com nota e recomendação do
 // relatório. Ordena por nota ou data e filtra por recomendação.
+// Email a quem criou o teste quando um candidato termina ou desiste (v1.4, item 11). Só
+// quem criou liga ou desliga; os colegas veem para quem o aviso vai.
+function AvisoConclusao({ teste, onAlterado }: { teste: Assessment; onAlterado: (t: Assessment) => void }) {
+  const [salvando, setSalvando] = useState(false);
+  const [erro, setErro] = useState<string | null>(null);
+  const ligado = teste.avisarConclusao ?? true;
+
+  if (!teste.criadoPorMim) {
+    return teste.criadoPor ? (
+      <p className="hint-campo hint-sem-margem">
+        {ligado
+          ? `Quando um candidato termina ou desiste, ${teste.criadoPor} recebe um aviso por email.`
+          : `${teste.criadoPor} desligou os avisos por email deste teste.`}
+      </p>
+    ) : null;
+  }
+
+  async function alternar(novo: boolean) {
+    setSalvando(true);
+    setErro(null);
+    try {
+      onAlterado(await assessmentApi.avisoConclusao(teste.id, novo));
+    } catch (err) {
+      setErro(err instanceof Error ? err.message : 'Não foi possível salvar.');
+    } finally {
+      setSalvando(false);
+    }
+  }
+
+  return (
+    <div className="aviso-conclusao">
+      <label>
+        <input type="checkbox" checked={ligado} disabled={salvando} onChange={e => void alternar(e.target.checked)} />
+        Avisar por email quando um candidato terminar ou desistir
+      </label>
+      <p className="hint-campo hint-sem-margem">O email vai só para você, que criou o teste, com a nota (ou quantas perguntas respondeu, se desistiu) e o link do resultado.</p>
+      {erro && <p className="erro" role="alert">{erro}</p>}
+    </div>
+  );
+}
+
 // Comparação lado a lado (ver ComparacaoCandidatosPage): de 2 a 4 candidatos.
 export const MIN_COMPARAR = 2;
 export const MAX_COMPARAR = 4;

@@ -151,3 +151,15 @@ Itens que dá para desenvolver sem LGPD e sem email, com o esforço estimado:
 - **Verificação:** front 395 testes, build ok. Visual da comparação conferido com captura do Edge headless num HTML estático; a impressão não foi vista.
 
 **Publicado como v1.7.0 em 2026-12-03** (tag `v1.7.0`), com os itens 8 (metas, sequência e lembretes) e 10 (comparar e exportar) e o layout novo da página inicial.
+
+### Item 11: aviso ao recrutador por email, implementado em 2026-12-03
+
+**Decisões do usuário:** o aviso vai só para quem criou o teste ("cada um tem suas próprias responsabilidades"), e só essa pessoa pode desligar, teste por teste.
+
+- **Banco (V15):** `assessments.avisar_conclusao` (ligado por padrão).
+- **Quando:** o `AssessmentReportListener` (assíncrono, depois do commit da última resposta) tenta gerar o relatório e então chama o `AvisoConclusaoService`, para o email sair com a nota. Se o relatório falhar, o email sai sem nota ("relatório em preparo").
+- **Desistência (pedido do usuário antes do commit):** "Sair do teste" num teste de empresa publica `InterviewAbandonedEvent`; o listener manda "<candidato> desistiu do teste" com quantas perguntas respondeu e o link. A mesma caixa liga e desliga os dois avisos.
+- **Não avisa** se o aviso estiver desligado, se a conta de quem criou foi excluída ou se essa pessoa saiu da empresa.
+- **API:** `PUT /assessments/{id}/aviso-conclusao` com `{ "ligado": bool }`; 403 `ASSESSMENT_NOT_CREATOR` para quem não criou. `AssessmentResponse` ganhou `criadoPorMim` e `avisarConclusao`.
+- **Front:** caixa "Avisar por email quando um candidato terminar ou desistir" no detalhe do teste, só para quem criou; os colegas veem "Quando um candidato termina, <nome> recebe um aviso por email."
+- **Verificação:** back 350 (5 pulados, Docker desligado: V15 não rodou num Postgres), front 400, build ok.

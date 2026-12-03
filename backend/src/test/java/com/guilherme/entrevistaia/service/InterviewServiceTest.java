@@ -394,6 +394,19 @@ class InterviewServiceTest {
         assertThat(resultado.getStatus()).isEqualTo(InterviewStatus.ABANDONADA);
         assertThat(resultado.getFinalizadoEm()).isNotNull();
         verify(interviewRepository).save(interview);
+        // Treino: ninguém a avisar.
+        verify(eventPublisher, never()).publishEvent(any());
+    }
+
+    @Test
+    void abandonInterview_testeDeEmpresaAvisaQuemCriou() {
+        Interview interview = novaInterview(InterviewStatus.EM_ANDAMENTO, 5);
+        interview.setOrigem(OrigemEntrevista.CONVITE);
+        when(interviewRepository.findById(interview.getId())).thenReturn(Optional.of(interview));
+
+        service.abandonInterview(interview.getId(), owner);
+
+        verify(eventPublisher).publishEvent(new InterviewAbandonedEvent(interview.getId()));
     }
 
     @Test

@@ -316,6 +316,10 @@ public class InterviewService {
 
         log.info("[INTERVIEW_ABANDONED] interviewId={} perguntasRespondidas={}/{}",
             interviewId, interview.getQuestions().size(), interview.getTotalPerguntas());
+        // Teste de empresa: quem criou o teste é avisado, depois do commit.
+        if (interview.deConvite()) {
+            eventPublisher.publishEvent(new InterviewAbandonedEvent(interview.getId()));
+        }
 
         return interview;
     }

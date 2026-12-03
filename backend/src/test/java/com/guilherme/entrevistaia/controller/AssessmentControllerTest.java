@@ -31,6 +31,7 @@ import static org.mockito.Mockito.when;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.authentication;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -140,5 +141,25 @@ class AssessmentControllerTest {
                 .with(authentication(auth(candidato))))
             .andExpect(status().isForbidden())
             .andExpect(jsonPath("$.errorCode").value("ASSESSMENT_INVITE_WRONG_ACCOUNT"));
+    }
+
+    @Test
+    void avisoConclusao_repassaOLigado() throws Exception {
+        UUID id = UUID.randomUUID();
+        mockMvc.perform(put("/assessments/" + id + "/aviso-conclusao").with(authentication(auth(recrutador)))
+                .contentType("application/json").content("{\"ligado\": false}"))
+            .andExpect(status().isOk());
+        org.mockito.Mockito.verify(assessmentService).definirAvisoConclusao(recrutador, id, false);
+    }
+
+    @Test
+    void avisoConclusao_quemNaoCriou403() throws Exception {
+        UUID id = UUID.randomUUID();
+        org.mockito.Mockito.when(assessmentService.definirAvisoConclusao(recrutador, id, true))
+            .thenThrow(com.guilherme.entrevistaia.exception.AssessmentRuleException.soQuemCriou());
+        mockMvc.perform(put("/assessments/" + id + "/aviso-conclusao").with(authentication(auth(recrutador)))
+                .contentType("application/json").content("{\"ligado\": true}"))
+            .andExpect(status().isForbidden())
+            .andExpect(jsonPath("$.errorCode").value("ASSESSMENT_NOT_CREATOR"));
     }
 }

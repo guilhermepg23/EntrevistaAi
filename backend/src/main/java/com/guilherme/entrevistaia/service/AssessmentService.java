@@ -108,7 +108,7 @@ public class AssessmentService {
 
         log.info("[ASSESSMENT_CREATED] assessmentId={} companyId={} por={} perguntasFixas={}",
             assessment.getId(), membro.getCompany().getId(), membro.getId(), assessment.getPerguntasFixas().size());
-        return AssessmentResponse.from(assessment, List.of());
+        return AssessmentResponse.from(assessment, List.of(), membro);
     }
 
     // GET /assessments — os testes da empresa, mais recentes primeiro.
@@ -116,7 +116,7 @@ public class AssessmentService {
     public List<AssessmentResponse> listar(User principal) {
         User membro = companyService.comEmpresa(principal);
         return assessmentRepository.findByCompanyOrderByCriadoEmDesc(membro.getCompany()).stream()
-            .map(a -> AssessmentResponse.from(a, inviteRepository.findByAssessmentOrderByCriadoEmDesc(a)))
+            .map(a -> AssessmentResponse.from(a, inviteRepository.findByAssessmentOrderByCriadoEmDesc(a), membro))
             .toList();
     }
 
@@ -124,7 +124,7 @@ public class AssessmentService {
     @Transactional(readOnly = true)
     public AssessmentResponse detalhe(User principal, UUID assessmentId) {
         Assessment assessment = daEmpresa(principal, assessmentId);
-        return AssessmentResponse.from(assessment, inviteRepository.findByAssessmentOrderByCriadoEmDesc(assessment));
+        return AssessmentResponse.from(assessment, inviteRepository.findByAssessmentOrderByCriadoEmDesc(assessment), principal);
     }
 
     // PUT /assessments/{id} — só enquanto o teste está aberto e ninguém começou.
@@ -144,7 +144,7 @@ public class AssessmentService {
         preencher(assessment, request);
         assessmentRepository.save(assessment);
         log.info("[ASSESSMENT_UPDATED] assessmentId={} por={}", assessment.getId(), principal.getId());
-        return AssessmentResponse.from(assessment, convites);
+        return AssessmentResponse.from(assessment, convites, principal);
     }
 
     // POST /assessments/{id}/archive — encerra o teste. Os convites pendentes
@@ -158,7 +158,21 @@ public class AssessmentService {
             assessmentRepository.save(assessment);
             log.info("[ASSESSMENT_ARCHIVED] assessmentId={} por={}", assessment.getId(), principal.getId());
         }
-        return AssessmentResponse.from(assessment, inviteRepository.findByAssessmentOrderByCriadoEmDesc(assessment));
+        return AssessmentResponse.from(assessment, inviteRepository.findByAssessmentOrderByCriadoEmDesc(assessment), principal);
+    }
+
+    // PUT /assessments/{id}/aviso-conclusao — liga ou desliga o email de
+    // "candidato terminou". Só quem criou o teste: cada um cuida dos seus.
+    @Transactional
+    public AssessmentResponse definirAvisoConclusao(User principal, UUID assessmentId, boolean ligado) {
+        Assessment assessment = daEmpresa(principal, assessmentId);
+        if (!assessment.criadoPor(principal)) {
+            throw AssessmentRuleException.soQuemCriou();
+        }
+        assessment.setAvisarConclusao(ligado);
+        assessmentRepository.save(assessment);
+        log.info("[ASSESSMENT_AVISO_CONCLUSAO] assessmentId={} ligado={} por={}", assessment.getId(), ligado, principal.getId());
+        return AssessmentResponse.from(assessment, inviteRepository.findByAssessmentOrderByCriadoEmDesc(assessment), principal);
     }
 
     // GET /assessments/{id}/invites — todos os convites do teste (pendentes,

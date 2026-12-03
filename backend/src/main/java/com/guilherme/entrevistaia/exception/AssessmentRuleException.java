@@ -30,6 +30,12 @@ public class AssessmentRuleException extends AppException {
             "Resultado não encontrado neste teste.", HttpStatus.NOT_FOUND);
     }
 
+    // Ligar ou desligar o aviso de conclusão é de quem criou o teste.
+    public static AssessmentRuleException soQuemCriou() {
+        return new AssessmentRuleException("ASSESSMENT_NOT_CREATOR",
+            "Só quem criou este teste pode mudar os avisos dele.", HttpStatus.FORBIDDEN);
+    }
+
     public static AssessmentRuleException encerrado() {
         return new AssessmentRuleException("ASSESSMENT_CLOSED",
             "Este teste está arquivado ou venceu.", HttpStatus.CONFLICT);

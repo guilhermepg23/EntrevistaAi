@@ -3,6 +3,7 @@ package com.guilherme.entrevistaia.controller;
 import com.guilherme.entrevistaia.dto.AssessmentInviteResponse;
 import com.guilherme.entrevistaia.dto.AssessmentRequest;
 import com.guilherme.entrevistaia.dto.AssessmentResponse;
+import com.guilherme.entrevistaia.dto.AvisoConclusaoRequest;
 import com.guilherme.entrevistaia.dto.AssessmentResultResponse;
 import com.guilherme.entrevistaia.dto.CandidateResultResponse;
 import com.guilherme.entrevistaia.dto.CreateAssessmentInviteRequest;
@@ -53,6 +54,15 @@ public class AssessmentController {
                                                      @RequestBody @Valid AssessmentRequest request,
                                                      @AuthenticationPrincipal User user) {
         return ResponseEntity.ok(assessmentService.atualizar(user, id, request));
+    }
+
+    // Liga ou desliga o email de "candidato terminou". 403 ASSESSMENT_NOT_CREATOR
+    // para quem não criou o teste.
+    @PutMapping("/{id}/aviso-conclusao")
+    public ResponseEntity<AssessmentResponse> avisoConclusao(@PathVariable UUID id,
+                                                             @RequestBody @Valid AvisoConclusaoRequest request,
+                                                             @AuthenticationPrincipal User user) {
+        return ResponseEntity.ok(assessmentService.definirAvisoConclusao(user, id, request.ligado()));
     }
 
     @PostMapping("/{id}/archive")

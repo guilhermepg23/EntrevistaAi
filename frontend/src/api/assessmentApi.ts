@@ -35,6 +35,14 @@ export const assessmentApi = {
       headers: authHeaders(),
     }).then(res => handleResponse<Assessment>(res)),
 
+  // Liga ou desliga o email de "candidato terminou" (só quem criou o teste).
+  avisoConclusao: (id: string, ligado: boolean) =>
+    apiFetch(`${API_BASE}/assessments/${id}/aviso-conclusao`, {
+      method: 'PUT',
+      headers: authHeaders(),
+      body: JSON.stringify({ ligado }),
+    }).then(res => handleResponse<Assessment>(res)),
+
   invites: (id: string) =>
     apiFetch(`${API_BASE}/assessments/${id}/invites`, { headers: authHeaders() })
       .then(res => handleResponse<AssessmentInvite[]>(res)),

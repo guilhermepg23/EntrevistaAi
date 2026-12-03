@@ -4,6 +4,7 @@ import com.guilherme.entrevistaia.entity.Assessment;
 import com.guilherme.entrevistaia.entity.AssessmentInvite;
 import com.guilherme.entrevistaia.entity.AssessmentQuestion;
 import com.guilherme.entrevistaia.entity.InterviewStatus;
+import com.guilherme.entrevistaia.entity.User;
 
 import java.time.OffsetDateTime;
 import java.util.List;
@@ -29,9 +30,14 @@ public record AssessmentResponse(
     String criadoPor,
     long convitesPendentes,
     long iniciados,
-    long finalizados
+    long finalizados,
+    // Quem está vendo criou o teste: só essa pessoa liga ou desliga o aviso.
+    boolean criadoPorMim,
+    // Email a quem criou o teste quando um candidato termina.
+    boolean avisarConclusao
 ) {
-    public static AssessmentResponse from(Assessment a, List<AssessmentInvite> convites) {
+    // viewer: o recrutador que está vendo o teste.
+    public static AssessmentResponse from(Assessment a, List<AssessmentInvite> convites, User viewer) {
         long iniciados = convites.stream().filter(c -> c.getAceitoEm() != null).count();
         long finalizados = convites.stream()
             .filter(c -> c.getInterview() != null
@@ -45,7 +51,7 @@ public record AssessmentResponse(
             a.getCriadoEm(), a.getExpiraEm(),
             a.getCriadoPor() != null ? a.getCriadoPor().getNome() : null,
             convites.stream().filter(AssessmentInvite::pendente).count(),
-            iniciados, finalizados
+            iniciados, finalizados, a.criadoPor(viewer), a.isAvisarConclusao()
         );
     }
 }

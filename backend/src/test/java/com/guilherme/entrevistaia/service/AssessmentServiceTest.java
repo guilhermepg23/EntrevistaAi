@@ -575,4 +575,45 @@ class AssessmentServiceTest {
             .isInstanceOf(AssessmentRuleException.class)
             .extracting("errorCode").isEqualTo("ASSESSMENT_RESULT_NOT_FOUND");
     }
+
+    // ---- aviso de conclusão (item 11) ----
+
+    @Test
+    void avisoConclusao_quemCriouDesliga() {
+        Assessment a = testeDaAcme();
+        a.setCriadoPor(recrutador);
+
+        AssessmentResponse r = service.definirAvisoConclusao(recrutador, a.getId(), false);
+
+        assertThat(a.isAvisarConclusao()).isFalse();
+        assertThat(r.avisarConclusao()).isFalse();
+        assertThat(r.criadoPorMim()).isTrue();
+    }
+
+    @Test
+    void avisoConclusao_colegaDaEmpresaNaoPodeMudar() {
+        Assessment a = testeDaAcme();
+        User criador = new User();
+        criador.setId(UUID.randomUUID());
+        a.setCriadoPor(criador);
+
+        assertThatThrownBy(() -> service.definirAvisoConclusao(recrutador, a.getId(), false))
+            .isInstanceOf(AssessmentRuleException.class)
+            .extracting("errorCode").isEqualTo("ASSESSMENT_NOT_CREATOR");
+        assertThat(a.isAvisarConclusao()).isTrue();
+    }
+
+    @Test
+    void detalhe_dizSeQuemVeCriouOTeste() {
+        Assessment a = testeDaAcme();
+        User criador = new User();
+        criador.setId(UUID.randomUUID());
+        criador.setNome("Outro");
+        a.setCriadoPor(criador);
+
+        AssessmentResponse r = service.detalhe(recrutador, a.getId());
+
+        assertThat(r.criadoPorMim()).isFalse();
+        assertThat(r.avisarConclusao()).isTrue();
+    }
 }

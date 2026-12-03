@@ -4702,3 +4702,25 @@ p.convite-prazo-curto {
     align-items: stretch;
   }
 }
+
+/* Item 11: aviso por email a quem criou o teste. */
+.aviso-conclusao {
+  margin-top: 1rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--color-border);
+}
+
+.aviso-conclusao label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-weight: 600;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.aviso-conclusao input[type='checkbox'] {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--color-primary);
+}

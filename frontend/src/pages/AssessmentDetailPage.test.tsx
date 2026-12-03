@@ -19,7 +19,7 @@ vi.mock('../lib/exportar', async (importOriginal) => {
 });
 
 vi.mock('../api/assessmentApi', () => ({
-  assessmentApi: { get: vi.fn(), invites: vi.fn(), results: vi.fn(), invite: vi.fn(), cancelInvite: vi.fn(), archive: vi.fn() },
+  assessmentApi: { get: vi.fn(), invites: vi.fn(), results: vi.fn(), invite: vi.fn(), cancelInvite: vi.fn(), archive: vi.fn(), avisoConclusao: vi.fn() },
 }));
 
 function makeAssessment(o: Partial<Assessment> = {}): Assessment {
@@ -86,6 +86,28 @@ describe('AssessmentDetailPage', () => {
     expect(await screen.findByDisplayValue('https://app/teste/tok')).toBeInTheDocument();
     expect(screen.getByText(/copie o link/)).toBeInTheDocument();
     await waitFor(() => expect(assessmentApi.invites).toHaveBeenCalledTimes(2));
+  });
+
+  it('quem criou o teste liga e desliga o aviso por email', async () => {
+    const user = userEvent.setup();
+    vi.mocked(assessmentApi.get).mockResolvedValue(makeAssessment({ criadoPorMim: true, avisarConclusao: true }));
+    vi.mocked(assessmentApi.avisoConclusao).mockResolvedValue(makeAssessment({ criadoPorMim: true, avisarConclusao: false }));
+    render();
+
+    const caixa = await screen.findByLabelText('Avisar por email quando um candidato terminar ou desistir');
+    expect(caixa).toBeChecked();
+    await user.click(caixa);
+
+    expect(assessmentApi.avisoConclusao).toHaveBeenCalledWith('as-1', false);
+    await waitFor(() => expect(caixa).not.toBeChecked());
+  });
+
+  it('colega da empresa só vê para quem vai o aviso, sem poder mudar', async () => {
+    vi.mocked(assessmentApi.get).mockResolvedValue(makeAssessment({ criadoPorMim: false, avisarConclusao: true }));
+    render();
+
+    expect(await screen.findByText('Quando um candidato termina ou desiste, Rita recebe um aviso por email.')).toBeInTheDocument();
+    expect(screen.queryByLabelText('Avisar por email quando um candidato terminar ou desistir')).not.toBeInTheDocument();
   });
 
   it('teste arquivado não oferece convite nem edição', async () => {

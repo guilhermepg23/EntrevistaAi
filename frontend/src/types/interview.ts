@@ -299,6 +299,10 @@ export interface Assessment {
   convitesPendentes: number;
   iniciados: number;
   finalizados: number;
+  // Quem está vendo criou o teste: só essa pessoa liga ou desliga o aviso.
+  criadoPorMim?: boolean;
+  // Email a quem criou o teste quando um candidato termina.
+  avisarConclusao?: boolean;
 }
 
 // Corpo de POST /assessments e PUT /assessments/{id}.
