@@ -178,3 +178,5 @@ Itens que dá para desenvolver sem LGPD e sem email, com o esforço estimado:
 - **API:** `POST /auth/confirm-email` (público), `POST /account/confirm-email/resend`; `AuthResponse` e `AccountResponse` ganharam `emailConfirmado`.
 - **Front:** aviso amarelo no topo com "Reenviar email" e "Já confirmei" (confere no servidor ao aparecer); página `/confirmar-email`; o client liga o aviso ao receber `EMAIL_NOT_CONFIRMED`.
 - **Verificação:** back 368 (com Docker: integração rodou V15 e V16 num Postgres e confirma pelo link de verdade), front 411, build ok. Visual do aviso conferido a 1440 e 390 px com backend falso.
+
+**Publicado como v1.9.0 em 2026-12-03** (tag `v1.9.0`), com o item 3 (confirmação de email), testado pelo usuário em produção.

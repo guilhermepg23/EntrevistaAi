@@ -290,6 +290,17 @@ Planos e decisões em [docs/ROADMAP-v1.4.md](docs/ROADMAP-v1.4.md) (itens 8 e 10
 
 Planos e decisões em [docs/ROADMAP-v1.4.md](docs/ROADMAP-v1.4.md) (item 11).
 
+## v1.9: confirmação de email no cadastro
+
+- **Confirme seu email:** depois do cadastro chega um link (vale 48 h). Até abrir, a conta
+  entra e navega, mas não começa treino, não analisa currículo e não cria nem convida em
+  testes (403 `EMAIL_NOT_CONFIRMED`). Aviso no topo com "Reenviar email" e "Já confirmei";
+  página `/confirmar-email` (`POST /auth/confirm-email`, migration V16).
+- **Já nascem confirmadas:** as contas antigas, quem entra por convite de equipe e quem se
+  cadastra pelo link de um teste enviado ao próprio email.
+
+Planos e decisões em [docs/ROADMAP-v1.4.md](docs/ROADMAP-v1.4.md) (item 3).
+
 ## Deploy
 
 Publicado e validado ponta a ponta em produção:
@@ -324,7 +335,7 @@ Publicado e validado ponta a ponta em produção:
 
 ## Próximos passos
 
-A v1.8.0 está no ar, com o aviso por email a quem criou o teste quando um candidato termina ou desiste. As próximas ideias, por bloco e em ordem de prioridade, estão em
+A v1.9.0 está no ar, com a confirmação de email no cadastro. As próximas ideias, por bloco e em ordem de prioridade, estão em
 [docs/ROADMAP-v1.4.md](docs/ROADMAP-v1.4.md).
 
 Pendências:
