@@ -104,6 +104,9 @@ app:
   password-reset:
     # Validade do token de recuperação, em minutos.
     ttl-minutes: ${PASSWORD_RESET_TTL_MINUTES:30}
+  email-confirmation:
+    # Validade do link de confirmação de email, em horas.
+    ttl-hours: ${EMAIL_CONFIRMATION_TTL_HOURS:48}
   assessments:
     # Validade dos testes de empresa, em meses, contada da criação. Vencido, o
     # teste não aceita convites nem entrevistas novas (ver AssessmentService).

@@ -45,6 +45,7 @@ class AccountControllerTest {
     private MockMvc mockMvc;
 
     @MockBean private AccountService accountService;
+    @MockBean private com.guilherme.entrevistaia.service.EmailConfirmacaoService emailConfirmacaoService;
     @MockBean private JwtService jwtService;
     @MockBean private UserRepository userRepository;
 
@@ -119,6 +120,23 @@ class AccountControllerTest {
                     """))
             .andExpect(status().isBadRequest())
             .andExpect(jsonPath("$.errorCode").value("VALIDATION_ERROR"));
+    }
+
+    @Test
+    void reenviarConfirmacao_responde204() throws Exception {
+        mockMvc.perform(post("/account/confirm-email/resend").with(authentication(auth())))
+            .andExpect(status().isNoContent());
+        verify(emailConfirmacaoService).reenviar(user);
+    }
+
+    @Test
+    void reenviarConfirmacao_cedoDemaisResponde429() throws Exception {
+        doThrow(com.guilherme.entrevistaia.exception.ConfirmacaoEmailException.cedoDemais(30))
+            .when(emailConfirmacaoService).reenviar(any());
+
+        mockMvc.perform(post("/account/confirm-email/resend").with(authentication(auth())))
+            .andExpect(status().isTooManyRequests())
+            .andExpect(jsonPath("$.errorCode").value("EMAIL_CONFIRM_TOO_SOON"));
     }
 
     @Test

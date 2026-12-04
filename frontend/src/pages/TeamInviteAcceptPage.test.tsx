@@ -40,7 +40,7 @@ describe('TeamInviteAcceptPage', () => {
 
   it('mostra a empresa, trava o email e cria a conta já logando como recrutador', async () => {
     const user = userEvent.setup();
-    vi.mocked(authApi.acceptTeamInvite).mockResolvedValue({ token: 'tok-bia', nome: 'Bia', tipo: 'RECRUTADOR' });
+    vi.mocked(authApi.acceptTeamInvite).mockResolvedValue({ token: 'tok-bia', nome: 'Bia', tipo: 'RECRUTADOR', emailConfirmado: true });
     render();
 
     expect(await screen.findByRole('heading', { name: 'Entrar na equipe da Acme' })).toBeInTheDocument();

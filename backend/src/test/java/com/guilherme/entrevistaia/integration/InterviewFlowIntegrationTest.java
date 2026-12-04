@@ -74,6 +74,7 @@ class InterviewFlowIntegrationTest {
     @MockBean private AiQuestionGenerator questionGenerator;
     @MockBean private AiAnswerEvaluator answerEvaluator;
     @MockBean private AiReportGenerator reportGenerator;
+    @MockBean private com.guilherme.entrevistaia.mail.ConfirmacaoEmailMailer confirmacaoMailer;
 
     // v1.4: o tipo e as etapas STAR (tabela answer_star, V12) vão ao banco e
     // voltam na transcrição em ordem S, T, A, R.
@@ -89,6 +90,7 @@ class InterviewFlowIntegrationTest {
             .andReturn();
         String token = objectMapper.readTree(registerResult.getResponse().getContentAsString())
             .get("token").asText();
+        confirmarEmail(email);
 
         MvcResult startResult = mockMvc.perform(post("/interviews")
                 .header("Authorization", "Bearer " + token)
@@ -152,6 +154,20 @@ class InterviewFlowIntegrationTest {
             .andReturn();
         String token = objectMapper.readTree(registerResult.getResponse().getContentAsString())
             .get("token").asText();
+
+        // Sem confirmar o email, o treino não começa (v1.4, item 3).
+        mockMvc.perform(post("/interviews")
+                .header("Authorization", "Bearer " + token)
+                .contentType("application/json")
+                .content("""
+                    {"stack": "Java", "nivel": "pleno", "totalPerguntas": 5}
+                    """))
+            .andExpect(status().isForbidden())
+            .andExpect(jsonPath("$.errorCode").value("EMAIL_NOT_CONFIRMED"));
+        confirmarEmail(email);
+        mockMvc.perform(get("/account").header("Authorization", "Bearer " + token))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.emailConfirmado").value(true));
 
         // 2. Cria entrevista de 1 pergunta só, pra forçar finalização na primeira resposta.
         MvcResult startResult = mockMvc.perform(post("/interviews")
@@ -225,6 +241,7 @@ class InterviewFlowIntegrationTest {
             .andReturn();
         String token = objectMapper.readTree(registerResult.getResponse().getContentAsString())
             .get("token").asText();
+        confirmarEmail(email);
 
         // Entrevista de 1 pergunta só, pra finalizar (e liberar /report) com
         // uma única chamada de next-question + answer.
@@ -431,6 +448,20 @@ class InterviewFlowIntegrationTest {
                     """.formatted(email, nomeEmpresa)))
             .andExpect(status().isCreated())
             .andReturn();
+        confirmarEmail(email);
         return objectMapper.readTree(result.getResponse().getContentAsString()).get("token").asText();
+    }
+
+    // Pega o link que iria por email (o mailer é mock) e confirma pela rota
+    // pública, como a pessoa faria ao clicar.
+    private void confirmarEmail(String email) throws Exception {
+        org.mockito.ArgumentCaptor<String> link = org.mockito.ArgumentCaptor.forClass(String.class);
+        org.mockito.Mockito.verify(confirmacaoMailer, org.mockito.Mockito.atLeastOnce())
+            .enviar(org.mockito.ArgumentMatchers.eq(email), org.mockito.ArgumentMatchers.any(), link.capture());
+        String token = link.getValue().substring(link.getValue().indexOf("token=") + 6);
+        mockMvc.perform(post("/auth/confirm-email")
+                .contentType("application/json")
+                .content("{\"token\": \"" + token + "\"}"))
+            .andExpect(status().isNoContent());
     }
 }

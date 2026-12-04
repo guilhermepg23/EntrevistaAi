@@ -44,6 +44,7 @@ public class ResumeReviewService {
     // e comparar com a anterior no histórico.
     @Transactional
     public ResumeReview review(User user, byte[] arquivoPdf) {
+        EmailConfirmacaoService.exigir(user);
         String textoCurriculo = resumeTextExtractor.extract(arquivoPdf);
 
         log.info("[RESUME_REVIEW_REQUEST] userId={} chars={}", user.getId(), textoCurriculo.length());

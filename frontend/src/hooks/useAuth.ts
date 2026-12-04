@@ -8,7 +8,11 @@ import { tokenVencido } from '../lib/jwt';
 const TOKEN_KEY = 'token';
 const NOME_KEY = 'nome';
 const TIPO_KEY = 'tipo';
+const EMAIL_CONFIRMADO_KEY = 'emailConfirmado';
 export const SESSION_EXPIRED_EVENT = 'auth:session-expired';
+// Disparado pelo client quando a API responde 403 EMAIL_NOT_CONFIRMED: a sessão
+// passa a mostrar o aviso de confirmar o email.
+export const EMAIL_NAO_CONFIRMADO_EVENT = 'auth:email-nao-confirmado';
 
 interface AuthContextValue {
   isAuthenticated: boolean;
@@ -17,7 +21,11 @@ interface AuthContextValue {
   // de verdade é o backend (SecurityConfig responde 403 pro tipo errado).
   tipo: TipoConta;
   sessionExpired: boolean;
-  login: (token: string, nome: string, tipo: TipoConta) => void;
+  // false depois do cadastro comum, até abrir o link do email (v1.4, item 3).
+  // Só decide o aviso no topo: quem barra as ações é o backend.
+  emailConfirmado: boolean;
+  login: (token: string, nome: string, tipo: TipoConta, emailConfirmado?: boolean) => void;
+  setEmailConfirmado: (confirmado: boolean) => void;
   logout: () => void;
   clearSessionExpired: () => void;
   // Atualiza só o nome exibido (header, saudações) depois de editar o perfil na
@@ -33,10 +41,17 @@ function lerTipo(): TipoConta {
   return localStorage.getItem(TIPO_KEY) === 'RECRUTADOR' ? 'RECRUTADOR' : 'CANDIDATO';
 }
 
+// Sessões anteriores à confirmação de email não têm a chave, e toda conta
+// dessa época conta como confirmada.
+function lerEmailConfirmado(): boolean {
+  return localStorage.getItem(EMAIL_CONFIRMADO_KEY) !== 'false';
+}
+
 function limparSessao() {
   localStorage.removeItem(TOKEN_KEY);
   localStorage.removeItem(NOME_KEY);
   localStorage.removeItem(TIPO_KEY);
+  localStorage.removeItem(EMAIL_CONFIRMADO_KEY);
 }
 
 // Sessão que venceu enquanto o app estava fechado: o estado inicial já nasce
@@ -56,6 +71,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [sessionExpired, setSessionExpired] = useState(sessaoVencida);
   const [nome, setNome] = useState<string | null>(() => (sessaoVencida() ? null : localStorage.getItem(NOME_KEY)));
   const [tipo, setTipo] = useState<TipoConta>(() => (sessaoVencida() ? 'CANDIDATO' : lerTipo()));
+  const [emailConfirmado, setEmailConfirmadoState] = useState(lerEmailConfirmado);
   const [isAuthenticated, setIsAuthenticated] = useState(
     () => localStorage.getItem(TOKEN_KEY) !== null && !sessaoVencida(),
   );
@@ -69,13 +85,21 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     limparSessao();
     setNome(null);
     setTipo('CANDIDATO');
+    setEmailConfirmadoState(true);
     setIsAuthenticated(false);
   }, []);
 
-  const login = useCallback((token: string, nomeRecebido: string, tipoRecebido: TipoConta) => {
+  const setEmailConfirmado = useCallback((confirmado: boolean) => {
+    localStorage.setItem(EMAIL_CONFIRMADO_KEY, String(confirmado));
+    setEmailConfirmadoState(confirmado);
+  }, []);
+
+  const login = useCallback((token: string, nomeRecebido: string, tipoRecebido: TipoConta, confirmado = true) => {
     localStorage.setItem(TOKEN_KEY, token);
     localStorage.setItem(NOME_KEY, nomeRecebido);
     localStorage.setItem(TIPO_KEY, tipoRecebido);
+    localStorage.setItem(EMAIL_CONFIRMADO_KEY, String(confirmado));
+    setEmailConfirmadoState(confirmado);
     setNome(nomeRecebido);
     setTipo(tipoRecebido);
     setIsAuthenticated(true);
@@ -100,6 +124,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     window.addEventListener(SESSION_EXPIRED_EVENT, handleSessionExpired);
     return () => window.removeEventListener(SESSION_EXPIRED_EVENT, handleSessionExpired);
   }, [logout]);
+
+  useEffect(() => {
+    const aoBarrar = () => setEmailConfirmado(false);
+    window.addEventListener(EMAIL_NAO_CONFIRMADO_EVENT, aoBarrar);
+    return () => window.removeEventListener(EMAIL_NAO_CONFIRMADO_EVENT, aoBarrar);
+  }, [setEmailConfirmado]);
 
   // Aba que ficou aberta até a sessão vencer (ex.: de um dia para o outro):
   // ao voltar para ela, sai na hora, em vez de esperar a próxima chamada à API.
@@ -133,7 +163,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   return createElement(
     AuthContext.Provider,
-    { value: { isAuthenticated, nome, tipo, sessionExpired, login, logout, clearSessionExpired, updateNome } },
+    {
+      value: {
+        isAuthenticated, nome, tipo, sessionExpired, emailConfirmado,
+        login, logout, clearSessionExpired, updateNome, setEmailConfirmado,
+      },
+    },
     children
   );
 }

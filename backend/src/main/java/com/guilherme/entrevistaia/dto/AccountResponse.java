@@ -22,7 +22,9 @@ public record AccountResponse(
     String nomeEmpresa,
     PapelEmpresa papelEmpresa,
     // Foto do recrutador (GET /images/{id}); null sem foto ou se candidato.
-    UUID fotoId
+    UUID fotoId,
+    // false até abrir o link do email de confirmação (v1.4, item 3).
+    boolean emailConfirmado
 ) {
     public static AccountResponse from(User user) {
         return new AccountResponse(
@@ -33,7 +35,8 @@ public record AccountResponse(
             user.getTipo(),
             user.getCompany() != null ? user.getCompany().getNome() : null,
             user.getPapelEmpresa(),
-            user.getFotoId()
+            user.getFotoId(),
+            user.emailConfirmado()
         );
     }
 

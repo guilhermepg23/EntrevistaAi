@@ -165,3 +165,16 @@ Itens que dá para desenvolver sem LGPD e sem email, com o esforço estimado:
 - **Verificação:** back 350 (5 pulados, Docker desligado: V15 não rodou num Postgres), front 400, build ok.
 
 **Publicado como v1.8.0 em 2026-12-03** (tag `v1.8.0`), com o item 11 (avisos de conclusão e desistência), testado pelo usuário em produção.
+
+### Item 3: confirmação de email no cadastro, implementado em 2026-12-03
+
+**Decisão do usuário:** "entra, mas com limites". A conta entra e navega sem confirmar; o que gasta IA ou fala com outras pessoas espera a confirmação.
+
+- **Banco (V16):** `users.email_confirmado_em` (null = não confirmou) e o link pendente (`confirmacao_token_hash`, `confirmacao_expira_em`, `confirmacao_enviada_em`). As contas que já existiam ficam confirmadas.
+- **Link:** como a recuperação de senha, token aleatório no email e só o hash no banco; vale 48 h (`EMAIL_CONFIRMATION_TTL_HOURS`); um por conta (reenviar substitui); "Reenviar" só depois de 60 s (429 `EMAIL_CONFIRM_TOO_SOON`).
+- **Barrado sem confirmar (403 `EMAIL_NOT_CONFIRMED`):** começar treino, transcrever áudio, revisar currículo, criar teste, convidar candidato e convidar colega. A aba Convites vem vazia (o email ainda não é prova de quem é a pessoa) e aceitar um teste pela aba exige confirmação.
+- **Já nasce confirmada:** quem aceita convite de equipe e quem se cadastra pelo link de um teste enviado ao mesmo email (`conviteTeste` no cadastro). Aceitar pelo link (`?token=` no aceite) também confirma.
+- **Lembretes** da meta só vão para email confirmado.
+- **API:** `POST /auth/confirm-email` (público), `POST /account/confirm-email/resend`; `AuthResponse` e `AccountResponse` ganharam `emailConfirmado`.
+- **Front:** aviso amarelo no topo com "Reenviar email" e "Já confirmei" (confere no servidor ao aparecer); página `/confirmar-email`; o client liga o aviso ao receber `EMAIL_NOT_CONFIRMED`.
+- **Verificação:** back 368 (com Docker: integração rodou V15 e V16 num Postgres e confirma pelo link de verdade), front 411, build ok. Visual do aviso conferido a 1440 e 390 px com backend falso.

@@ -8,4 +8,11 @@ import com.guilherme.entrevistaia.entity.TipoConta;
 //
 // tipo diz ao front qual conjunto de telas mostrar (candidato x recrutador).
 // É só pra navegação: quem barra o acesso de verdade é o SecurityConfig.
-public record AuthResponse(String token, String nome, TipoConta tipo) {}
+// emailConfirmado: false logo depois do cadastro comum, até a pessoa abrir o
+// link do email. O front mostra o aviso com "Reenviar email".
+public record AuthResponse(String token, String nome, TipoConta tipo, boolean emailConfirmado) {
+
+    public static AuthResponse of(String token, com.guilherme.entrevistaia.entity.User user) {
+        return new AuthResponse(token, user.getNome(), user.getTipo(), user.emailConfirmado());
+    }
+}

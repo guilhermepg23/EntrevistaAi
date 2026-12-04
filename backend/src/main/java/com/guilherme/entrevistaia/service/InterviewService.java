@@ -84,6 +84,8 @@ public class InterviewService {
     @Transactional
     public Interview startInterview(User user, TipoEntrevista tipo, String stack, String nivel, int totalPerguntas,
                                      String descricaoVaga, String focoPratica) {
+        // Treino gasta IA: só com o email confirmado (v1.4, item 3).
+        EmailConfirmacaoService.exigir(user);
         Interview interview = new Interview();
         interview.setUser(user);
         interview.setTipo(tipo);

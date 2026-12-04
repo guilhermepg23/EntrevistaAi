@@ -320,6 +320,7 @@ public class CompanyService {
     // o mais recente.
     @Transactional
     public CreatedTeamInviteResponse convidar(User principal, String email, int validadeDias) {
+        EmailConfirmacaoService.exigir(principal);
         User admin = exigirAdmin(principal);
         Company company = admin.getCompany();
         String emailNormalizado = email.trim();
@@ -408,6 +409,8 @@ public class CompanyService {
         user.setCompany(invite.getCompany());
         user.setPapelEmpresa(PapelEmpresa.RECRUTADOR);
         user.setCriadoEm(OffsetDateTime.now());
+        // O link do convite chegou neste email: ele já está confirmado.
+        user.setEmailConfirmadoEm(OffsetDateTime.now());
         user.setSenhaHash(passwordEncoder.encode(senha));
         userRepository.save(user);
 

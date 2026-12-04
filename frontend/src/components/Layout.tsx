@@ -6,6 +6,7 @@ import { useCompany } from '../hooks/useCompany';
 import { varsModoEmpresa } from '../lib/cor';
 import { limparRascunhos } from '../lib/rascunho';
 import { AjudaChat } from './AjudaChat';
+import { AvisoConfirmarEmail } from './AvisoConfirmarEmail';
 import { AvisoNovaVersao } from './AvisoNovaVersao';
 import { LogoEmpresa } from './LogoEmpresa';
 
@@ -169,6 +170,8 @@ export function Layout({ children }: { children: ReactNode }) {
           )}
         </header>
         <AvisoNovaVersao />
+        {/* Fora da página do próprio link, que já mostra o resultado. */}
+        {location.pathname !== '/confirmar-email' && <AvisoConfirmarEmail />}
       </div>
       <main className="app-main">{children}</main>
       {/* key: trocar de conta na mesma aba recomeça a conversa do zero. */}

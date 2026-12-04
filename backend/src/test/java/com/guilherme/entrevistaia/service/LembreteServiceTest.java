@@ -147,6 +147,7 @@ class LembreteServiceTest {
             user = new User();
             user.setId(UUID.randomUUID());
             user.setEmail("ana@x.com");
+            user.setEmailConfirmadoEm(java.time.OffsetDateTime.parse("2026-01-01T00:00:00Z"));
             user.setNome("Ana");
             user.setTipo(TipoConta.CANDIDATO);
             meta = meta(HOJE.minusDays(5), HOJE.plusDays(1), 3);

@@ -1,4 +1,4 @@
-import { SESSION_EXPIRED_EVENT } from '../hooks/useAuth';
+import { EMAIL_NAO_CONFIRMADO_EVENT, SESSION_EXPIRED_EVENT } from '../hooks/useAuth';
 
 export { API_BASE } from './config';
 
@@ -67,6 +67,12 @@ export async function handleResponse<T>(res: Response): Promise<T> {
     if ((res.status === 401 || res.status === 403) && !body?.errorCode) {
       window.dispatchEvent(new Event(SESSION_EXPIRED_EVENT));
       throw new Error('Sessão expirada. Faça login novamente.');
+    }
+
+    // Conta que ainda não confirmou o email: além da mensagem na tela, o aviso
+    // do topo aparece (mesmo se a sessão achava que já tinha confirmado).
+    if (body?.errorCode === 'EMAIL_NOT_CONFIRMED') {
+      window.dispatchEvent(new Event(EMAIL_NAO_CONFIRMADO_EVENT));
     }
 
     throw new ApiError(body?.message ?? mensagemPadrao(res.status), res.status, body?.errorCode);

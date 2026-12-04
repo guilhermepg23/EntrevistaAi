@@ -5,6 +5,7 @@ import { LoginPage } from './pages/LoginPage';
 import { RegisterPage } from './pages/RegisterPage';
 import { ForgotPasswordPage } from './pages/ForgotPasswordPage';
 import { ResetPasswordPage } from './pages/ResetPasswordPage';
+import { ConfirmarEmailPage } from './pages/ConfirmarEmailPage';
 import { HomePage } from './pages/HomePage';
 import { ResumeReviewPage } from './pages/ResumeReviewPage';
 import { AccountPage } from './pages/AccountPage';
@@ -50,6 +51,7 @@ export function App() {
         <Route path="/register" element={<RegisterPage />} />
         <Route path="/esqueci-senha" element={<ForgotPasswordPage />} />
         <Route path="/redefinir-senha" element={<ResetPasswordPage />} />
+        <Route path="/confirmar-email" element={<ConfirmarEmailPage />} />
         <Route path="/relatorio-publico/:token" element={<PublicReportPage />} />
         <Route path="/convite-equipe/:token" element={<TeamInviteAcceptPage />} />
         {/* Pública: quem abre o link do teste pode não estar logado (a página manda pro login/cadastro). */}

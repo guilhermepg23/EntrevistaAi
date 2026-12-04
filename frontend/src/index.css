@@ -296,6 +296,41 @@ input[aria-invalid='true'] {
   line-height: 1;
 }
 
+/* Conta que ainda não confirmou o email (v1.4, item 3). */
+.aviso-confirmar-email {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem 1rem;
+  padding: 0.6rem 1rem;
+  background: var(--color-warning-bg);
+  border-bottom: 1px solid #fde68a;
+  color: var(--color-warning);
+  font-size: 0.9rem;
+}
+
+.aviso-confirmar-email p {
+  margin: 0;
+  max-width: 46rem;
+}
+
+.aviso-confirmar-email-acoes {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.aviso-confirmar-email-acoes button {
+  padding: 0.3rem 0.8rem;
+  font-size: 0.82rem;
+}
+
+.aviso-confirmar-email .aviso-confirmar-email-msg {
+  flex-basis: 100%;
+  text-align: center;
+  font-weight: 600;
+}
+
 .header-left {
   display: inline-flex;
   align-items: center;

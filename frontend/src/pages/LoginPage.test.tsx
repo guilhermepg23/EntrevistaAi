@@ -38,7 +38,7 @@ describe('LoginPage', () => {
 
   it('com ?voltar= (link de teste), volta pra ele depois de entrar', async () => {
     const user = userEvent.setup();
-    vi.mocked(authApi.login).mockResolvedValue({ token: 't', nome: 'Ana', tipo: 'CANDIDATO' });
+    vi.mocked(authApi.login).mockResolvedValue({ token: 't', nome: 'Ana', tipo: 'CANDIDATO', emailConfirmado: true });
     renderWithProviders(<LoginPage />, { route: '/login?voltar=%2Fteste%2Ftok' });
     expect(screen.getByRole('link', { name: 'Cadastre-se' })).toHaveAttribute('href', '/register?voltar=%2Fteste%2Ftok');
 
@@ -49,7 +49,7 @@ describe('LoginPage', () => {
 
   it('login com sucesso: chama authApi.login, persiste sessão e navega pra "/"', async () => {
     const user = userEvent.setup();
-    vi.mocked(authApi.login).mockResolvedValue({ token: 'tok-123', nome: 'Ana', tipo: 'CANDIDATO' });
+    vi.mocked(authApi.login).mockResolvedValue({ token: 'tok-123', nome: 'Ana', tipo: 'CANDIDATO', emailConfirmado: true });
     renderWithProviders(<LoginPage />, { route: '/login' });
 
     await preencherEEnviar(user);
@@ -94,7 +94,7 @@ describe('LoginPage', () => {
     await preencherEEnviar(user);
 
     expect(screen.getByRole('button', { name: 'Entrando...' })).toBeDisabled();
-    resolver({ token: 't', nome: 'n', tipo: 'CANDIDATO' });
+    resolver({ token: 't', nome: 'n', tipo: 'CANDIDATO', emailConfirmado: true });
     await waitFor(() => expect(navigateSpy).toHaveBeenCalled());
   });
 

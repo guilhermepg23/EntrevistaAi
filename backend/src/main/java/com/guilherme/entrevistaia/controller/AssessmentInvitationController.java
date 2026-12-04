@@ -40,10 +40,13 @@ public class AssessmentInvitationController {
 
     // POST /interviews/invites/{inviteId}/accept — cria a entrevista do teste
     // (ou devolve a mesma, se já aceitou). O front segue pro chat com o id dela.
+    // ?token= (opcional) é o token do link do convite: com ele, uma conta de
+    // email ainda não confirmado fica confirmada no aceite.
     @PostMapping("/interviews/invites/{inviteId}/accept")
     public ResponseEntity<InterviewResponse> accept(@PathVariable UUID inviteId,
+                                                    @RequestParam(required = false) String token,
                                                     @AuthenticationPrincipal User user) {
-        Interview interview = assessmentService.aceitar(user, inviteId);
+        Interview interview = assessmentService.aceitar(user, inviteId, token);
         return ResponseEntity.ok(InterviewResponse.from(interview));
     }
 }

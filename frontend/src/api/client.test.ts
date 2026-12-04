@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ApiError, ErroDeRede, apiFetch, handleResponse } from './client';
+import { EMAIL_NAO_CONFIRMADO_EVENT } from '../hooks/useAuth';
 
 describe('apiFetch', () => {
   afterEach(() => vi.unstubAllGlobals());
@@ -29,5 +30,20 @@ describe('handleResponse', () => {
     expect(erro).toBeInstanceOf(ApiError);
     expect(erro.status).toBe(503);
     expect(erro.message).toBe('O servidor está com problemas. Tente de novo em instantes.');
+  });
+});
+
+describe('handleResponse: email não confirmado', () => {
+  it('403 EMAIL_NOT_CONFIRMED avisa a sessão e mantém a mensagem do servidor', async () => {
+    const ouvinte = vi.fn();
+    window.addEventListener(EMAIL_NAO_CONFIRMADO_EVENT, ouvinte);
+    const corpo = JSON.stringify({ errorCode: 'EMAIL_NOT_CONFIRMED', message: 'Confirme seu email para continuar.' });
+
+    const erro = (await handleResponse(new Response(corpo, { status: 403 })).catch(e => e)) as ApiError;
+
+    window.removeEventListener(EMAIL_NAO_CONFIRMADO_EVENT, ouvinte);
+    expect(ouvinte).toHaveBeenCalledTimes(1);
+    expect(erro.errorCode).toBe('EMAIL_NOT_CONFIRMED');
+    expect(erro.message).toBe('Confirme seu email para continuar.');
   });
 });

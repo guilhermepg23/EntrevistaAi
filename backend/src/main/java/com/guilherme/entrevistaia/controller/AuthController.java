@@ -2,6 +2,7 @@ package com.guilherme.entrevistaia.controller;
 
 import com.guilherme.entrevistaia.dto.AcceptTeamInviteRequest;
 import com.guilherme.entrevistaia.dto.AuthResponse;
+import com.guilherme.entrevistaia.dto.ConfirmEmailRequest;
 import com.guilherme.entrevistaia.dto.ForgotPasswordRequest;
 import com.guilherme.entrevistaia.dto.LoginRequest;
 import com.guilherme.entrevistaia.dto.PublicTeamInviteResponse;
@@ -16,7 +17,9 @@ import com.guilherme.entrevistaia.exception.EmailAlreadyInUseException;
 import com.guilherme.entrevistaia.exception.InvalidCredentialsException;
 import com.guilherme.entrevistaia.repository.UserRepository;
 import com.guilherme.entrevistaia.security.JwtService;
+import com.guilherme.entrevistaia.service.AssessmentService;
 import com.guilherme.entrevistaia.service.CompanyService;
+import com.guilherme.entrevistaia.service.EmailConfirmacaoService;
 import com.guilherme.entrevistaia.service.PasswordResetService;
 import com.guilherme.entrevistaia.validation.CpfValidator;
 import jakarta.validation.Valid;
@@ -51,15 +54,20 @@ public class AuthController {
     private final JwtService jwtService;
     private final PasswordResetService passwordResetService;
     private final CompanyService companyService;
+    private final AssessmentService assessmentService;
+    private final EmailConfirmacaoService emailConfirmacaoService;
 
     public AuthController(UserRepository userRepository, PasswordEncoder passwordEncoder,
                           JwtService jwtService, PasswordResetService passwordResetService,
-                          CompanyService companyService) {
+                          CompanyService companyService, AssessmentService assessmentService,
+                          EmailConfirmacaoService emailConfirmacaoService) {
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
         this.jwtService = jwtService;
         this.passwordResetService = passwordResetService;
         this.companyService = companyService;
+        this.assessmentService = assessmentService;
+        this.emailConfirmacaoService = emailConfirmacaoService;
     }
 
     @PostMapping("/register")
@@ -100,6 +108,13 @@ public class AuthController {
         user.setTipo(tipo);
         // Nunca salvamos request.senha() direto — sempre passa pelo BCrypt antes.
         user.setSenhaHash(passwordEncoder.encode(request.senha()));
+        // Cadastro pelo link de um teste de empresa enviado a este email: o
+        // email já está provado. Nos outros casos, vai o link de confirmação.
+        boolean provadoPeloConvite = tipo == TipoConta.CANDIDATO
+            && assessmentService.conviteProvaEmail(request.conviteTeste(), request.email());
+        if (provadoPeloConvite) {
+            user.setEmailConfirmadoEm(OffsetDateTime.now());
+        }
         if (tipo == TipoConta.RECRUTADOR) {
             // Cria a empresa (com o CNPJ opcional) e salva o usuário como ADMIN
             // dela, na mesma transação.
@@ -108,13 +123,15 @@ public class AuthController {
             userRepository.save(user);
         }
 
-        log.info("[AUTH_REGISTER_SUCCESS] Novo usuário registrado: userId={} tipo={}", user.getId(), user.getTipo());
+        log.info("[AUTH_REGISTER_SUCCESS] Novo usuário registrado: userId={} tipo={} emailConfirmado={}",
+            user.getId(), user.getTipo(), user.emailConfirmado());
+        emailConfirmacaoService.enviarLink(user);
 
         // Já loga o usuário automaticamente após o registro, devolvendo um
         // token pronto pra usar — evita ter que registrar e depois logar
         // como duas chamadas separadas.
         String token = jwtService.generateToken(user);
-        return ResponseEntity.status(HttpStatus.CREATED).body(new AuthResponse(token, user.getNome(), user.getTipo()));
+        return ResponseEntity.status(HttpStatus.CREATED).body(AuthResponse.of(token, user));
     }
 
     @PostMapping("/login")
@@ -136,7 +153,7 @@ public class AuthController {
         log.info("[AUTH_LOGIN_SUCCESS] Login bem-sucedido: userId={}", user.getId());
 
         String token = jwtService.generateToken(user);
-        return ResponseEntity.ok(new AuthResponse(token, user.getNome(), user.getTipo()));
+        return ResponseEntity.ok(AuthResponse.of(token, user));
     }
 
     // GET /auth/team-invites/{token} — dados do convite de equipe pra tela de
@@ -154,7 +171,16 @@ public class AuthController {
                                                          @RequestBody @Valid AcceptTeamInviteRequest request) {
         User user = companyService.aceitarConvite(token, request.nome(), request.senha());
         String jwt = jwtService.generateToken(user);
-        return ResponseEntity.status(HttpStatus.CREATED).body(new AuthResponse(jwt, user.getNome(), user.getTipo()));
+        return ResponseEntity.status(HttpStatus.CREATED).body(AuthResponse.of(jwt, user));
+    }
+
+    // POST /auth/confirm-email — confirma o email com o token do link. Público:
+    // o link pode ser aberto em outro aparelho, sem login. Link inválido,
+    // vencido ou já usado -> 400 EMAIL_CONFIRM_TOKEN_INVALID.
+    @PostMapping("/confirm-email")
+    public ResponseEntity<Void> confirmEmail(@RequestBody @Valid ConfirmEmailRequest request) {
+        emailConfirmacaoService.confirmar(request.token());
+        return ResponseEntity.noContent().build();
     }
 
     // POST /auth/forgot-password — dispara o email com o link de recuperação.

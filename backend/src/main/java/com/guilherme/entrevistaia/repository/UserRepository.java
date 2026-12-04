@@ -18,6 +18,9 @@ public interface UserRepository extends JpaRepository<User, UUID> {
     // findByEmail(x) vira "SELECT * FROM users WHERE email = x".
     Optional<User> findByEmail(String email);
 
+    // Link de confirmação de email: só o hash do token fica salvo.
+    Optional<User> findByConfirmacaoTokenHash(String confirmacaoTokenHash);
+
     // Vira um SELECT COUNT/EXISTS otimizado (não traz a entidade inteira).
     // Usado no AuthController pra checar duplicidade de email antes de cadastrar.
     boolean existsByEmail(String email);

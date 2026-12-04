@@ -64,7 +64,7 @@ public class SecurityConfig {
                 // InterviewController.publicReport) — de propósito acessível sem
                 // login, é isso que torna o link enviável pra quem não usa a aplicação.
                 .requestMatchers("/auth/register", "/auth/login",
-                    "/auth/forgot-password", "/auth/reset-password").permitAll()
+                    "/auth/forgot-password", "/auth/reset-password", "/auth/confirm-email").permitAll()
                 // Convite de equipe: quem foi convidado ainda não tem conta.
                 .requestMatchers("/auth/team-invites/**").permitAll()
                 // Convite de teste: quem abre o link pode ainda não ter conta. Só

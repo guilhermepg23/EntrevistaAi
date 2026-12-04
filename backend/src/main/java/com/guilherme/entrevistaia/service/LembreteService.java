@@ -64,7 +64,8 @@ public class LembreteService {
         int enviados = 0;
         for (MetaTreino meta : metas) {
             Optional<User> user = userRepository.findById(meta.getUserId());
-            if (user.isEmpty() || user.get().getTipo() != TipoConta.CANDIDATO) continue;
+            // Só para email confirmado: lembrete para email de outra pessoa seria spam.
+            if (user.isEmpty() || user.get().getTipo() != TipoConta.CANDIDATO || !user.get().emailConfirmado()) continue;
             Optional<Lembrete> lembrete = decidir(meta, diasDeTreino(user.get()), hoje);
             if (lembrete.isEmpty()) continue;
             if (mailer.enviar(user.get().getEmail(), user.get().getNome(), lembrete.get())) {

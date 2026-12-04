@@ -30,6 +30,9 @@ export function RegisterPage() {
   // depois do cadastro, e ?email= já preenche o email convidado.
   const [searchParams] = useSearchParams();
   const voltar = destinoSeguro(searchParams.get('voltar'));
+  // Vindo do link de um teste, o token dele vai junto: se o convite for para
+  // este email, a conta já nasce com o email confirmado.
+  const conviteTeste = voltar?.match(/^\/teste\/([^/?#]+)$/)?.[1];
   const [nome, setNome] = useState('');
   const [email, setEmail] = useState(() => searchParams.get('email') ?? '');
   const [cpf, setCpf] = useState('');
@@ -81,13 +84,13 @@ export function RegisterPage() {
         // preencheu um e trocou de tipo, o outro não é enviado. O recrutador
         // funda a empresa aqui (vira administrador dela).
         ...(ehCandidato
-          ? { cpf: onlyDigits(cpf) }
+          ? { cpf: onlyDigits(cpf), ...(conviteTeste ? { conviteTeste } : {}) }
           : {
               nomeEmpresa: nomeEmpresa.trim(),
               ...(cnpj !== '' ? { cnpj: onlyDigitsCnpj(cnpj) } : {}),
             }),
       });
-      login(resposta.token, resposta.nome, resposta.tipo);
+      login(resposta.token, resposta.nome, resposta.tipo, resposta.emailConfirmado);
       navigate(voltar ?? '/');
     } catch (err) {
       if (err instanceof ApiError && err.errorCode === 'AUTH_EMAIL_TAKEN') setErrosCampo({ email: err.message });

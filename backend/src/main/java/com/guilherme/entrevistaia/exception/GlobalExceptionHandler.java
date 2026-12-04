@@ -144,6 +144,20 @@ public class GlobalExceptionHandler {
         return ResponseEntity.badRequest().body(new ErrorResponse(ex.getErrorCode(), ex.getMessage()));
     }
 
+    @ExceptionHandler(EmailNaoConfirmadoException.class)
+    public ResponseEntity<ErrorResponse> handleEmailNaoConfirmado(EmailNaoConfirmadoException ex) {
+        log.info("[{}] {}", ex.getErrorCode(), ex.getMessage());
+        return ResponseEntity.status(HttpStatus.FORBIDDEN)
+            .body(new ErrorResponse(ex.getErrorCode(), ex.getMessage()));
+    }
+
+    @ExceptionHandler(ConfirmacaoEmailException.class)
+    public ResponseEntity<ErrorResponse> handleConfirmacaoEmail(ConfirmacaoEmailException ex) {
+        log.info("[{}] {}", ex.getErrorCode(), ex.getMessage());
+        return ResponseEntity.status(ex.isCedoDemais() ? HttpStatus.TOO_MANY_REQUESTS : HttpStatus.BAD_REQUEST)
+            .body(new ErrorResponse(ex.getErrorCode(), ex.getMessage()));
+    }
+
     @ExceptionHandler(CpfRequiredException.class)
     public ResponseEntity<ErrorResponse> handleCpfRequired(CpfRequiredException ex) {
         log.info("[{}] {}", ex.getErrorCode(), ex.getMessage());

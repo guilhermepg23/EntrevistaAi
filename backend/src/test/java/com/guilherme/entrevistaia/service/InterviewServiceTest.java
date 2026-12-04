@@ -58,10 +58,12 @@ class InterviewServiceTest {
         owner = new User();
         owner.setId(UUID.randomUUID());
         owner.setEmail("dono@teste.com");
+        owner.setEmailConfirmadoEm(java.time.OffsetDateTime.parse("2026-01-01T00:00:00Z"));
 
         outroUsuario = new User();
         outroUsuario.setId(UUID.randomUUID());
         outroUsuario.setEmail("outro@teste.com");
+        outroUsuario.setEmailConfirmadoEm(java.time.OffsetDateTime.parse("2026-01-01T00:00:00Z"));
     }
 
     private Interview novaInterview(InterviewStatus status, int totalPerguntas) {
@@ -76,6 +78,15 @@ class InterviewServiceTest {
     }
 
     // ---- startInterview ----
+
+    @Test
+    void startInterview_semEmailConfirmadoEhBarradoSemSalvar() {
+        owner.setEmailConfirmadoEm(null);
+
+        assertThatThrownBy(() -> service.startInterview(owner, "Java", "pleno", 10, null, null))
+            .isInstanceOf(com.guilherme.entrevistaia.exception.EmailNaoConfirmadoException.class);
+        verify(interviewRepository, never()).save(any());
+    }
 
     @Test
     void startInterview_deveCriarEntrevistaEmAndamentoComDadosInformados() {

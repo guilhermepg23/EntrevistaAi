@@ -33,5 +33,9 @@ public record RegisterRequest(
     @Cpf String cpf,
     String nomeEmpresa,
     @Cnpj String cnpj,
-    TipoConta tipo
+    TipoConta tipo,
+    // Token do link de teste de empresa (/teste/:token), quando o cadastro vem
+    // de lá. Se o convite for para este mesmo email, a conta já nasce com o
+    // email confirmado (o link chegou nele). Opcional.
+    String conviteTeste
 ) {}

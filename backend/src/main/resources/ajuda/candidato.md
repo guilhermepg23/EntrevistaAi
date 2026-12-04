@@ -2,6 +2,10 @@
 
 No topo ficam os links "Convites" e "Analisar currículo". A tela inicial é a dos treinos.
 
+## Confirmar o email
+
+Depois do cadastro chega um email com o link "Confirme seu email". Até abrir esse link, a pessoa entra e navega, mas não começa treinos, não analisa currículo e não vê os testes de empresas na aba Convites; um aviso amarelo no topo lembra disso. No aviso, "Reenviar email" manda um link novo (dá para pedir de novo depois de um minuto; confira também a caixa de spam) e "Já confirmei" faz o aviso sumir se a confirmação já valeu. O link vale por 48 horas. Quem cria a conta pelo link de um teste de empresa enviado ao próprio email já entra com o email confirmado.
+
 ## Treinar uma entrevista
 Na tela inicial, no bloco "Nova entrevista":
 - **Tipo de entrevista:** Técnica (perguntas sobre uma tecnologia) ou Comportamental (veja "Entrevista comportamental (STAR)" abaixo).

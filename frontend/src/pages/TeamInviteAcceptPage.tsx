@@ -54,7 +54,7 @@ export function TeamInviteAcceptPage() {
       // Se havia outra sessão aberta no navegador, ela dá lugar à conta nova.
       if (isAuthenticated) logout();
       const resposta = await authApi.acceptTeamInvite(token, nome.trim(), senha);
-      login(resposta.token, resposta.nome, resposta.tipo);
+      login(resposta.token, resposta.nome, resposta.tipo, resposta.emailConfirmado);
       navigate('/', { replace: true });
     } catch (err) {
       setErro(err instanceof Error ? err.message : 'Erro ao aceitar o convite');

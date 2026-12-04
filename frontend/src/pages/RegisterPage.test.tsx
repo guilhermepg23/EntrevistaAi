@@ -62,7 +62,7 @@ describe('RegisterPage', () => {
 
   it('cadastro com sucesso: chama register com o cpf só dígitos, loga e navega', async () => {
     const user = userEvent.setup();
-    vi.mocked(authApi.register).mockResolvedValue({ token: 'tok-novo', nome: 'Bruno', tipo: 'CANDIDATO' });
+    vi.mocked(authApi.register).mockResolvedValue({ token: 'tok-novo', nome: 'Bruno', tipo: 'CANDIDATO', emailConfirmado: false });
     renderWithProviders(<RegisterPage />, { route: '/register' });
 
     await preencherEEnviar(user);
@@ -73,6 +73,20 @@ describe('RegisterPage', () => {
       email: 'bruno@teste.com', senha: 'segredo123', nome: 'Bruno', tipo: 'CANDIDATO', cpf: '52998224725',
     });
     expect(localStorage.getItem('token')).toBe('tok-novo');
+    // Cadastro comum: a sessão começa com o aviso de confirmar o email.
+    expect(localStorage.getItem('emailConfirmado')).toBe('false');
+  });
+
+  it('vindo do link de um teste, manda o token do convite junto e volta pro teste', async () => {
+    const user = userEvent.setup();
+    vi.mocked(authApi.register).mockResolvedValue({ token: 'tok-novo', nome: 'Bruno', tipo: 'CANDIDATO', emailConfirmado: true });
+    renderWithProviders(<RegisterPage />, { route: '/register?voltar=%2Fteste%2Ftok123' });
+
+    await preencherEEnviar(user);
+
+    await waitFor(() => expect(navigateSpy).toHaveBeenCalledWith('/teste/tok123'));
+    expect(vi.mocked(authApi.register).mock.calls[0][0]).toMatchObject({ conviteTeste: 'tok123' });
+    expect(localStorage.getItem('emailConfirmado')).toBe('true');
   });
   // Recrutador que funda a empresa: sem campo de CPF (nome da empresa
   // obrigatório, CNPJ opcional).
@@ -89,7 +103,7 @@ describe('RegisterPage', () => {
 
   it('recrutador sem CNPJ: não pede CPF, cadastra como RECRUTADOR e guarda o tipo da sessão', async () => {
     const user = userEvent.setup();
-    vi.mocked(authApi.register).mockResolvedValue({ token: 'tok-rh', nome: 'Bruno', tipo: 'RECRUTADOR' });
+    vi.mocked(authApi.register).mockResolvedValue({ token: 'tok-rh', nome: 'Bruno', tipo: 'RECRUTADOR', emailConfirmado: false });
     renderWithProviders(<RegisterPage />, { route: '/register' });
 
     expect(screen.getByRole('radio', { name: /Sou candidato/ })).toBeChecked();
@@ -122,7 +136,7 @@ describe('RegisterPage', () => {
 
   it('recrutador com CNPJ: envia só os dígitos', async () => {
     const user = userEvent.setup();
-    vi.mocked(authApi.register).mockResolvedValue({ token: 'tok-rh', nome: 'Bruno', tipo: 'RECRUTADOR' });
+    vi.mocked(authApi.register).mockResolvedValue({ token: 'tok-rh', nome: 'Bruno', tipo: 'RECRUTADOR', emailConfirmado: false });
     renderWithProviders(<RegisterPage />, { route: '/register' });
 
     await preencherRecrutador(user, '11222333000181');

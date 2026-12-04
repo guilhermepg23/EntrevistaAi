@@ -63,7 +63,7 @@ describe('AssessmentInvitePage', () => {
 
     await user.click(await screen.findByRole('button', { name: 'Começar o teste' }));
 
-    expect(interviewApi.acceptAssessmentInvite).toHaveBeenCalledWith('inv-1');
+    expect(interviewApi.acceptAssessmentInvite).toHaveBeenCalledWith('inv-1', 'tok123');
     await waitFor(() => expect(navigateSpy).toHaveBeenCalledWith('/interview/int-9', { replace: true }));
   });
 

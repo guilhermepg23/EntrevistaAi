@@ -5,6 +5,7 @@ import com.guilherme.entrevistaia.ai.AiQuestionResult;
 import com.guilherme.entrevistaia.ai.AiQuestionStreamGenerator;
 import com.guilherme.entrevistaia.dto.*;
 import com.guilherme.entrevistaia.entity.*;
+import com.guilherme.entrevistaia.service.EmailConfirmacaoService;
 import com.guilherme.entrevistaia.service.InterviewService;
 import jakarta.validation.Valid;
 import org.slf4j.Logger;
@@ -164,6 +165,7 @@ public class InterviewController {
     @PostMapping(value = "/transcribe", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ResponseEntity<TranscriptionResponse> transcribe(@RequestParam("audio") MultipartFile audio,
                                                              @AuthenticationPrincipal User user) throws IOException {
+        EmailConfirmacaoService.exigir(user);
         if (audio.isEmpty()) {
             return ResponseEntity.badRequest().build();
         }

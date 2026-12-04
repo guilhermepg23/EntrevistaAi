@@ -59,6 +59,8 @@ class AuthControllerTest {
     @MockBean private PasswordResetService passwordResetService;
     // Cadastro de recrutador (funda a empresa) e convite de equipe.
     @MockBean private CompanyService companyService;
+    @MockBean private com.guilherme.entrevistaia.service.AssessmentService assessmentService;
+    @MockBean private com.guilherme.entrevistaia.service.EmailConfirmacaoService emailConfirmacaoService;
 
     // CPF válido (dígitos verificadores conferem) usado nos cadastros de sucesso.
     private static final String CPF_VALIDO = "52998224725";
@@ -79,9 +81,58 @@ class AuthControllerTest {
             .andExpect(jsonPath("$.token").value("token-fake"))
             .andExpect(jsonPath("$.nome").value("Fulano"))
             // Sem "tipo" no corpo -> CANDIDATO (compatível com clientes antigos).
-            .andExpect(jsonPath("$.tipo").value("CANDIDATO"));
+            .andExpect(jsonPath("$.tipo").value("CANDIDATO"))
+            .andExpect(jsonPath("$.emailConfirmado").value(false));
 
         verify(userRepository).save(any(User.class));
+        // Cadastro comum: a conta nasce sem confirmar e o link vai por email.
+        verify(emailConfirmacaoService).enviarLink(argThat(u -> !u.emailConfirmado()));
+    }
+
+    // Cadastro pelo link de um teste enviado a este email: já nasce confirmada.
+    @Test
+    void register_peloLinkDoTesteNasceComEmailConfirmado() throws Exception {
+        when(userRepository.existsByEmail(anyString())).thenReturn(false);
+        when(passwordEncoder.encode(anyString())).thenReturn("hash-fake");
+        when(jwtService.generateToken(any(User.class))).thenReturn("token-fake");
+        when(assessmentService.conviteProvaEmail("tok-convite", "novo@teste.com")).thenReturn(true);
+
+        mockMvc.perform(post("/auth/register")
+                .contentType("application/json")
+                .content("""
+                    {"email": "novo@teste.com", "senha": "123456", "nome": "Fulano", "cpf": "%s",
+                     "conviteTeste": "tok-convite"}
+                    """.formatted(CPF_VALIDO)))
+            .andExpect(status().isCreated())
+            .andExpect(jsonPath("$.emailConfirmado").value(true));
+
+        verify(userRepository).save(argThat(User::emailConfirmado));
+    }
+
+    @Test
+    void confirmEmail_ehPublicoEResponde204() throws Exception {
+        mockMvc.perform(post("/auth/confirm-email")
+                .contentType("application/json")
+                .content("""
+                    {"token": "tok-bom"}
+                    """))
+            .andExpect(status().isNoContent());
+
+        verify(emailConfirmacaoService).confirmar("tok-bom");
+    }
+
+    @Test
+    void confirmEmail_linkInvalidoRetorna400ComCodigoProprio() throws Exception {
+        when(emailConfirmacaoService.confirmar("tok-ruim"))
+            .thenThrow(com.guilherme.entrevistaia.exception.ConfirmacaoEmailException.linkInvalido());
+
+        mockMvc.perform(post("/auth/confirm-email")
+                .contentType("application/json")
+                .content("""
+                    {"token": "tok-ruim"}
+                    """))
+            .andExpect(status().isBadRequest())
+            .andExpect(jsonPath("$.errorCode").value("EMAIL_CONFIRM_TOKEN_INVALID"));
     }
 
     // Recrutador não informa CPF (nem é checada a duplicidade) e funda a

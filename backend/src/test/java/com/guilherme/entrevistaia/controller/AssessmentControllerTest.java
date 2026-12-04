@@ -135,7 +135,7 @@ class AssessmentControllerTest {
 
     @Test
     void aceitar_comOutraContaRetorna403ComCodigoProprio() throws Exception {
-        when(assessmentService.aceitar(any(), any())).thenThrow(AssessmentRuleException.conviteDeOutraConta());
+        when(assessmentService.aceitar(any(), any(), any())).thenThrow(AssessmentRuleException.conviteDeOutraConta());
 
         mockMvc.perform(post("/interviews/invites/" + UUID.randomUUID() + "/accept")
                 .with(authentication(auth(candidato))))

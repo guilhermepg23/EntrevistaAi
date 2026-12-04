@@ -85,6 +85,7 @@ class AssessmentServiceTest {
         recrutador = new User();
         recrutador.setId(UUID.randomUUID());
         recrutador.setNome("Rita");
+        recrutador.setEmailConfirmadoEm(java.time.OffsetDateTime.parse("2026-01-01T00:00:00Z"));
         recrutador.setTipo(TipoConta.RECRUTADOR);
         recrutador.setCompany(acme);
         recrutador.setPapelEmpresa(PapelEmpresa.RECRUTADOR);
@@ -93,6 +94,7 @@ class AssessmentServiceTest {
         candidato = new User();
         candidato.setId(UUID.randomUUID());
         candidato.setEmail("cand@exemplo.com");
+        candidato.setEmailConfirmadoEm(java.time.OffsetDateTime.parse("2026-01-01T00:00:00Z"));
         candidato.setTipo(TipoConta.CANDIDATO);
         lenient().when(userRepository.findById(candidato.getId())).thenReturn(Optional.of(candidato));
     }
@@ -303,6 +305,59 @@ class AssessmentServiceTest {
         verify(interviewRepository).save(interview);
         assertThat(i.getAceitoEm()).isNotNull();
         assertThat(i.getInterview()).isEqualTo(interview);
+    }
+
+    @Test
+    void aceitar_semEmailConfirmadoESemOTokenDoLinkEhBarrado() {
+        candidato.setEmailConfirmadoEm(null);
+        AssessmentInvite i = convite(testeDaAcme(), "cand@exemplo.com");
+
+        assertThatThrownBy(() -> service.aceitar(candidato, i.getId()))
+            .isInstanceOf(com.guilherme.entrevistaia.exception.EmailNaoConfirmadoException.class);
+        assertThatThrownBy(() -> service.aceitar(candidato, i.getId(), "token-errado"))
+            .isInstanceOf(com.guilherme.entrevistaia.exception.EmailNaoConfirmadoException.class);
+        assertThat(i.getAceitoEm()).isNull();
+    }
+
+    @Test
+    void aceitar_comOTokenDoLinkConfirmaOEmailEComeca() {
+        candidato.setEmailConfirmadoEm(null);
+        AssessmentInvite i = convite(testeDaAcme(), "cand@exemplo.com");
+
+        Interview interview = service.aceitar(candidato, i.getId(), "tok-" + i.getId());
+
+        assertThat(candidato.emailConfirmado()).isTrue();
+        assertThat(interview.getUser()).isEqualTo(candidato);
+        verify(userRepository).save(candidato);
+    }
+
+    @Test
+    void convitesDoCandidato_semEmailConfirmadoNaoMostraNada() {
+        candidato.setEmailConfirmadoEm(null);
+        convite(testeDaAcme(), "cand@exemplo.com");
+
+        assertThat(service.convitesDoCandidato(candidato)).isEmpty();
+        verify(inviteRepository, never()).findByEmailIgnoreCaseOrderByCriadoEmDesc(any());
+    }
+
+    @Test
+    void conviteProvaEmail_soComOTokenDeUmConviteParaOMesmoEmail() {
+        AssessmentInvite i = convite(testeDaAcme(), "Cand@Exemplo.com");
+        when(inviteRepository.findByTokenHash(SecureTokens.hash("tok-" + i.getId()))).thenReturn(Optional.of(i));
+
+        assertThat(service.conviteProvaEmail("tok-" + i.getId(), " cand@exemplo.com")).isTrue();
+        assertThat(service.conviteProvaEmail("tok-" + i.getId(), "outra@exemplo.com")).isFalse();
+        assertThat(service.conviteProvaEmail("tok-desconhecido", "cand@exemplo.com")).isFalse();
+        assertThat(service.conviteProvaEmail(null, "cand@exemplo.com")).isFalse();
+    }
+
+    @Test
+    void criar_semEmailConfirmadoEhBarrado() {
+        recrutador.setEmailConfirmadoEm(null);
+
+        assertThatThrownBy(() -> service.criar(recrutador, request(5, List.of())))
+            .isInstanceOf(com.guilherme.entrevistaia.exception.EmailNaoConfirmadoException.class);
+        verify(assessmentRepository, never()).save(any());
     }
 
     @Test

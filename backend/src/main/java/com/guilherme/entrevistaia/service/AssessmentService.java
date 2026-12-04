@@ -26,6 +26,7 @@ import com.guilherme.entrevistaia.repository.AssessmentInviteRepository;
 import com.guilherme.entrevistaia.repository.AssessmentRepository;
 import com.guilherme.entrevistaia.repository.InterviewRepository;
 import com.guilherme.entrevistaia.repository.UserRepository;
+import com.guilherme.entrevistaia.exception.EmailNaoConfirmadoException;
 import com.guilherme.entrevistaia.security.SecureTokens;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -93,6 +94,7 @@ public class AssessmentService {
     // POST /assessments
     @Transactional
     public AssessmentResponse criar(User principal, AssessmentRequest request) {
+        EmailConfirmacaoService.exigir(principal);
         User membro = companyService.comEmpresa(principal);
         validarPerguntasFixas(request);
 
@@ -191,6 +193,7 @@ public class AssessmentService {
     // convite deste teste não pode ser convidado de novo: não há refazer.
     @Transactional
     public CreatedAssessmentInviteResponse convidar(User principal, UUID assessmentId, String email) {
+        EmailConfirmacaoService.exigir(principal);
         User membro = companyService.comEmpresa(principal);
         Assessment assessment = daEmpresaDoMembro(membro, assessmentId);
         if (!assessment.aberto()) {
@@ -312,6 +315,9 @@ public class AssessmentService {
     // segue do convite mais recente ao mais antigo.
     @Transactional(readOnly = true)
     public List<CandidateAssessmentInviteResponse> convitesDoCandidato(User principal) {
+        // Sem email confirmado, a conta ainda não provou que o email é dela: não
+        // mostra os testes endereçados a ele (o front mostra o aviso de confirmar).
+        if (!principal.emailConfirmado()) return List.of();
         List<AssessmentInvite> todos = inviteRepository.findByEmailIgnoreCaseOrderByCriadoEmDesc(principal.getEmail());
         Map<UUID, AssessmentInvite> porTeste = new LinkedHashMap<>();
         for (AssessmentInvite invite : todos) {
@@ -340,6 +346,16 @@ public class AssessmentService {
         return i.getCanceladoEm() != null ? i.getCanceladoEm() : i.getAssessment().getExpiraEm();
     }
 
+    // Cadastro vindo do link do teste: o token é de um convite para este email?
+    // Se for, a conta nasce confirmada (ver AuthController.register).
+    @Transactional(readOnly = true)
+    public boolean conviteProvaEmail(String rawToken, String email) {
+        if (rawToken == null || rawToken.isBlank() || email == null) return false;
+        return inviteRepository.findByTokenHash(SecureTokens.hash(rawToken))
+            .map(i -> i.getEmail().equalsIgnoreCase(email.trim()))
+            .orElse(false);
+    }
+
     // POST /interviews/invites/{inviteId}/accept — cria a entrevista do teste.
     // O id do convite não é segredo (aparece na página pública do link); o que
     // protege o aceite é o email da conta bater com o do convite.
@@ -348,6 +364,14 @@ public class AssessmentService {
     // (duplo clique, link aberto outra vez) devolve a mesma entrevista.
     @Transactional
     public Interview aceitar(User principal, UUID inviteId) {
+        return aceitar(principal, inviteId, null);
+    }
+
+    // Com o token do link (/teste/:token): ter o link prova o email, então o
+    // aceite já confirma a conta. Sem o token (aba Convites), o email precisa
+    // estar confirmado.
+    @Transactional
+    public Interview aceitar(User principal, UUID inviteId, String rawToken) {
         User candidato = userRepository.findById(principal.getId())
             .orElseThrow(AssessmentRuleException::conviteInvalido);
         AssessmentInvite invite = inviteRepository.findById(inviteId)
@@ -356,6 +380,16 @@ public class AssessmentService {
         if (!invite.getEmail().equalsIgnoreCase(candidato.getEmail())) {
             log.warn("[ASSESSMENT_INVITE_WRONG_ACCOUNT] inviteId={} userId={}", invite.getId(), candidato.getId());
             throw AssessmentRuleException.conviteDeOutraConta();
+        }
+        if (!candidato.emailConfirmado()) {
+            if (rawToken == null || !SecureTokens.hash(rawToken).equals(invite.getTokenHash())) {
+                throw new EmailNaoConfirmadoException();
+            }
+            candidato.setEmailConfirmadoEm(OffsetDateTime.now());
+            candidato.setConfirmacaoTokenHash(null);
+            candidato.setConfirmacaoExpiraEm(null);
+            userRepository.save(candidato);
+            log.info("[EMAIL_CONFIRMED_BY_INVITE] userId={} inviteId={}", candidato.getId(), invite.getId());
         }
 
         if (invite.getAceitoEm() != null) {

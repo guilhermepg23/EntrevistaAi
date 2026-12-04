@@ -78,8 +78,10 @@ export const interviewApi = {
 
   // Cria a entrevista do teste (ou devolve a mesma, se já tinha aceitado).
   // Outra conta que não a do email convidado -> 403 ASSESSMENT_INVITE_WRONG_ACCOUNT.
-  acceptAssessmentInvite: (inviteId: string) =>
-    apiFetch(`${API_BASE}/interviews/invites/${inviteId}/accept`, {
+  // token: o do link (/teste/:token). Com ele, uma conta de email ainda não
+  // confirmado fica confirmada no aceite (ter o link prova o email).
+  acceptAssessmentInvite: (inviteId: string, token?: string) =>
+    apiFetch(`${API_BASE}/interviews/invites/${inviteId}/accept${token ? `?token=${encodeURIComponent(token)}` : ''}`, {
       method: 'POST',
       headers: authHeaders(),
     }).then(res => handleResponse<Interview>(res)),

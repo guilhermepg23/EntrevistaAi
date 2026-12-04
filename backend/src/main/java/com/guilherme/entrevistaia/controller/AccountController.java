@@ -5,6 +5,7 @@ import com.guilherme.entrevistaia.dto.ChangePasswordRequest;
 import com.guilherme.entrevistaia.dto.UpdateAccountRequest;
 import com.guilherme.entrevistaia.entity.User;
 import com.guilherme.entrevistaia.service.AccountService;
+import com.guilherme.entrevistaia.service.EmailConfirmacaoService;
 import jakarta.validation.Valid;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -22,9 +23,20 @@ import java.io.IOException;
 public class AccountController {
 
     private final AccountService accountService;
+    private final EmailConfirmacaoService emailConfirmacaoService;
 
-    public AccountController(AccountService accountService) {
+    public AccountController(AccountService accountService, EmailConfirmacaoService emailConfirmacaoService) {
         this.accountService = accountService;
+        this.emailConfirmacaoService = emailConfirmacaoService;
+    }
+
+    // POST /account/confirm-email/resend — manda de novo o link de confirmação
+    // (o anterior deixa de valer). Já confirmado: 204 sem enviar nada. Pedido
+    // menos de 60 s depois do último envio: 429 EMAIL_CONFIRM_TOO_SOON.
+    @PostMapping("/confirm-email/resend")
+    public ResponseEntity<Void> resendConfirmation(@AuthenticationPrincipal User user) {
+        emailConfirmacaoService.reenviar(user);
+        return ResponseEntity.noContent().build();
     }
 
     // GET /account — detalhes da conta (nome, email, CPF mascarado, membro desde).

@@ -24,8 +24,8 @@ export function LoginPage() {
     clearSessionExpired();
     setCarregando(true);
     try {
-      const { token, nome, tipo } = await authApi.login(email, senha);
-      login(token, nome, tipo);
+      const { token, nome, tipo, emailConfirmado } = await authApi.login(email, senha);
+      login(token, nome, tipo, emailConfirmado);
       navigate(voltar ?? '/');
     } catch (err) {
       setErro(err instanceof Error ? err.message : 'Erro ao entrar');

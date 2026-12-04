@@ -184,6 +184,8 @@ export interface AuthResponse {
   token: string;
   nome: string;
   tipo: TipoConta;
+  // false logo depois do cadastro comum, até a pessoa abrir o link do email.
+  emailConfirmado: boolean;
 }
 
 // Devolvido por GET/PATCH /account — dados da conta do usuário logado.
@@ -201,6 +203,8 @@ export interface AccountDetails {
   papelEmpresa: PapelEmpresa | null;
   // Foto do recrutador (GET /images/{id}); null sem foto ou se candidato.
   fotoId?: string | null;
+  // false até abrir o link do email de confirmação (v1.4, item 3).
+  emailConfirmado?: boolean;
 }
 
 // ---------------------------------------------------------- modo empresa

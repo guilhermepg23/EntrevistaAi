@@ -76,6 +76,7 @@ class CompanyServiceTest {
         u.setId(UUID.randomUUID());
         u.setNome(nome);
         u.setEmail(nome.toLowerCase() + "@acme.com");
+        u.setEmailConfirmadoEm(java.time.OffsetDateTime.parse("2026-01-01T00:00:00Z"));
         u.setTipo(TipoConta.RECRUTADOR);
         u.setCompany(company);
         u.setPapelEmpresa(papel);

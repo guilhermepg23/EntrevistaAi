@@ -2,6 +2,10 @@
 
 O modo empresa tem cores próprias (a cor da marca da empresa ou, se ela não tiver uma, verde-petróleo) e, no topo, o selo com o nome e a logo da empresa. O menu do topo tem Painel, Testes, Equipe e Empresa.
 
+## Confirmar o email
+
+Quem cria a empresa pelo cadastro recebe um email com o link "Confirme seu email". Até abrir esse link, a conta entra e navega, mas não cria testes nem convida candidatos ou colegas; o aviso amarelo no topo tem "Reenviar email" (de novo depois de um minuto; confira o spam) e "Já confirmei". Quem entra pelo convite de equipe já tem o email confirmado.
+
 ## Empresa e papéis
 - Cada recrutador pertence a uma empresa e tem a própria conta; ninguém compartilha o login da empresa. Quem escolhe "Quero cadastrar minha empresa" no cadastro cria a empresa (nome obrigatório, CNPJ opcional) e vira administrador. Os outros recrutadores entram pelo convite de equipe.
 - Recrutador removido da equipe fica sem empresa; o Painel mostra o formulário para criar uma empresa nova.

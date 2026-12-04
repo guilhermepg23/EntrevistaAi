@@ -22,7 +22,7 @@ import type { CandidateAssessmentInvite } from '../types/interview';
 // e segue pro chat.
 export function AssessmentInvitePage() {
   const { token = '' } = useParams();
-  const { isAuthenticated, tipo, logout } = useAuth();
+  const { isAuthenticated, tipo, logout, setEmailConfirmado } = useAuth();
   const navigate = useNavigate();
   const [convite, setConvite] = useState<CandidateAssessmentInvite | null>(null);
   const [invalido, setInvalido] = useState<string | null>(null);
@@ -59,7 +59,10 @@ export function AssessmentInvitePage() {
     setContaErrada(false);
     setComecando(true);
     try {
-      const interview = await interviewApi.acceptAssessmentInvite(convite.inviteId);
+      // O token do link vai junto: ter o link prova o email, então o aceite
+      // também confirma a conta (quem ainda não tinha confirmado).
+      const interview = await interviewApi.acceptAssessmentInvite(convite.inviteId, token);
+      setEmailConfirmado(true);
       navigate(`/interview/${interview.id}`, { replace: true });
     } catch (err) {
       setContaErrada(err instanceof ApiError && err.errorCode === 'ASSESSMENT_INVITE_WRONG_ACCOUNT');

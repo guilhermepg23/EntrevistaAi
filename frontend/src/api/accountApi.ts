@@ -30,6 +30,14 @@ export const accountApi = {
       headers: authHeaders(),
     }).then(res => handleResponse<AccountDetails>(res)),
 
+  // Manda de novo o link de confirmação. Menos de 1 min depois do último: 429
+  // EMAIL_CONFIRM_TOO_SOON, com a mensagem de quanto falta.
+  reenviarConfirmacao: () =>
+    apiFetch(`${API_BASE}/account/confirm-email/resend`, {
+      method: 'POST',
+      headers: authHeaders(),
+    }).then(res => handleResponse<void>(res)),
+
   changePassword: (senhaAtual: string, novaSenha: string) =>
     apiFetch(`${API_BASE}/account/change-password`, {
       method: 'POST',

@@ -11,6 +11,9 @@ export interface RegisterDados {
   // Recrutador: funda a empresa no cadastro (nome obrigatório, CNPJ opcional).
   nomeEmpresa?: string;
   cnpj?: string;
+  // Token do link do teste (/teste/:token) quando o cadastro vem de lá: com o
+  // convite para este email, a conta já nasce confirmada.
+  conviteTeste?: string;
 }
 
 export const authApi = {
@@ -57,6 +60,15 @@ export const authApi = {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ email }),
+    }).then(res => handleAuthResponse<void>(res)),
+
+  // Confirma o email com o token do link (público: pode abrir em outro aparelho).
+  // Link inválido, vencido ou já usado -> 400 EMAIL_CONFIRM_TOKEN_INVALID.
+  confirmEmail: (token: string) =>
+    apiFetch(`${API_BASE}/auth/confirm-email`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ token }),
     }).then(res => handleAuthResponse<void>(res)),
 
   // Troca a senha usando o token que veio no link do email.

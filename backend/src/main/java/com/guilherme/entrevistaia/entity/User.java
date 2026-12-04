@@ -64,6 +64,18 @@ public class User {
     @Column(nullable = false)
     private TipoConta tipo = TipoConta.CANDIDATO;
 
+    // Confirmação de email (v1.4, item 3). Null = ainda não clicou no link; sem
+    // isso a conta entra, mas não começa treino nem cria/convida em testes.
+    // Do link guardamos só o hash do token (ver EmailConfirmacaoService).
+    private OffsetDateTime emailConfirmadoEm;
+
+    @Column(name = "confirmacao_token_hash")
+    private String confirmacaoTokenHash;
+
+    private OffsetDateTime confirmacaoExpiraEm;
+
+    private OffsetDateTime confirmacaoEnviadaEm;
+
     // Lado "inverso" do relacionamento: cada Interview tem um campo "user" (dono
     // do relacionamento, com @JoinColumn). mappedBy = "user" diz ao JPA "não crie
     // uma coluna nova aqui, só reflita o relacionamento que já existe do outro lado".
@@ -102,6 +114,20 @@ public class User {
 
     public TipoConta getTipo() { return tipo; }
     public void setTipo(TipoConta tipo) { this.tipo = tipo; }
+
+    public OffsetDateTime getEmailConfirmadoEm() { return emailConfirmadoEm; }
+    public void setEmailConfirmadoEm(OffsetDateTime emailConfirmadoEm) { this.emailConfirmadoEm = emailConfirmadoEm; }
+
+    public boolean emailConfirmado() { return emailConfirmadoEm != null; }
+
+    public String getConfirmacaoTokenHash() { return confirmacaoTokenHash; }
+    public void setConfirmacaoTokenHash(String confirmacaoTokenHash) { this.confirmacaoTokenHash = confirmacaoTokenHash; }
+
+    public OffsetDateTime getConfirmacaoExpiraEm() { return confirmacaoExpiraEm; }
+    public void setConfirmacaoExpiraEm(OffsetDateTime confirmacaoExpiraEm) { this.confirmacaoExpiraEm = confirmacaoExpiraEm; }
+
+    public OffsetDateTime getConfirmacaoEnviadaEm() { return confirmacaoEnviadaEm; }
+    public void setConfirmacaoEnviadaEm(OffsetDateTime confirmacaoEnviadaEm) { this.confirmacaoEnviadaEm = confirmacaoEnviadaEm; }
 
     public List<Interview> getInterviews() { return interviews; }
     public void setInterviews(List<Interview> interviews) { this.interviews = interviews; }
