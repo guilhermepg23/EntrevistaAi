@@ -134,6 +134,21 @@ openai:
 cors:
   allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:5173,http://localhost:3000}
 
+# Monitoramento de erros (v1.4, item 5). Sem SENTRY_DSN o Sentry fica
+# desligado: nada é enviado e o resto da app não muda. Só vão para lá os erros
+# inesperados (500) e as falhas da IA, enviados pelo GlobalExceptionHandler;
+# os 4xx de regra de negócio não. Sem dados pessoais: sem corpo da requisição,
+# sem cookies, sem usuário, e a URL sai sem query string e sem tokens (ver
+# config/SentryConfig).
+sentry:
+  dsn: ${SENTRY_DSN:}
+  environment: ${SENTRY_ENVIRONMENT:production}
+  release: backend-@project.version@
+  send-default-pii: false
+  # Por último na fila: quem responde às exceções é o GlobalExceptionHandler,
+  # e é ele que decide o que vai para o Sentry.
+  exception-resolver-order: 2147483647
+
 server:
   # PORT é injetada automaticamente por plataformas como Render/Railway; local
   # e no Docker Compose continua caindo no default 8080 de sempre.

@@ -11,7 +11,8 @@
     "moduleDetection": "force",
     "noEmit": true,
 
-    "strict": true
+    "strict": true,
+    "resolveJsonModule": true
   },
   "include": ["vite.config.ts"]
 }

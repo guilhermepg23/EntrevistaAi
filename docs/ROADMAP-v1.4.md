@@ -180,3 +180,12 @@ Itens que dá para desenvolver sem LGPD e sem email, com o esforço estimado:
 - **Verificação:** back 368 (com Docker: integração rodou V15 e V16 num Postgres e confirma pelo link de verdade), front 411, build ok. Visual do aviso conferido a 1440 e 390 px com backend falso.
 
 **Publicado como v1.9.0 em 2026-12-03** (tag `v1.9.0`), com o item 3 (confirmação de email), testado pelo usuário em produção.
+
+### Itens 4 e 5: cold start e monitoramento, implementados em 2026-12-03
+
+- **Cold start (item 4):** o caminho é o monitor do UptimeRobot chamando `/health` a cada 5 min, que deixa o Render acordado (o plano grátis tem 750 h/mês, o que cobre um serviço 24 h; com outro serviço grátis na mesma conta, as horas não fecham). O cron do GitHub não serve para isso: atrasa e pula execuções. Como segunda linha, o front chama `/health` assim que abre (`api/acordarServidor.ts`), e o servidor acorda enquanto a pessoa lê a página ou digita o login. O keep-alive do Supabase continua, porque `/health` não toca no banco.
+- **Erros (item 5), backend:** `sentry-spring-boot-starter-jakarta`, ligado por `SENTRY_DSN` (vazio = desligado). Vão para o Sentry o 500 (com o `traceId` que o usuário vê na tela), as falhas da IA (503), os erros do streaming de pergunta e do chatbot, e as falhas de email (só tipo e canal, sem destinatário). Os 4xx não vão. `config/SentryConfig` tira da URL a query string e os tokens (links de convite) e apaga usuário, cookies e corpo.
+- **Erros (item 5), front:** `@sentry/react`, ligado por `VITE_SENTRY_DSN`. A biblioteca vem num pedaço separado do JS, baixado só com DSN: sem DSN o site não fica mais pesado. Pega erros não tratados e os do `ErrorBoundary`. `lib/monitoramento.ts` desliga a coleta de usuário, cookies, cabeçalhos e corpos, e limpa as URLs da página, da navegação e das chamadas.
+- **Queda:** o mesmo monitor do UptimeRobot avisa por email quando `/health` para de responder; um segundo monitor olha o site.
+- **Fora do código (o usuário faz, sem passar chaves pelo chat):** criar a conta no Sentry com dois projetos (Spring Boot e React), colar `SENTRY_DSN` no Render e `VITE_SENTRY_DSN` na Vercel (e fazer um novo deploy na Vercel); criar a conta no UptimeRobot com os dois monitores.
+- **Verificação:** back 370, front 415, build ok. Sem DSN, o build não baixa o Sentry (o pedaço só é pedido por `import()` dinâmico).

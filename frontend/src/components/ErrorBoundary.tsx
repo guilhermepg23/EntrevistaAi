@@ -1,5 +1,6 @@
 import { Component } from 'react';
 import type { ErrorInfo, ReactNode } from 'react';
+import { reportarErro } from '../lib/monitoramento';
 
 interface Props {
   children: ReactNode;
@@ -21,8 +22,9 @@ export class ErrorBoundary extends Component<Props, State> {
   }
 
   componentDidCatch(erro: Error, info: ErrorInfo) {
-    // Em produção isto iria pra um serviço de erros (Sentry etc.); aqui só o console.
     console.error('[ErrorBoundary]', erro, info.componentStack);
+    // Vai para o Sentry quando ele está ligado (ver lib/monitoramento).
+    reportarErro(erro, { componentStack: info.componentStack ?? '' });
   }
 
   render() {

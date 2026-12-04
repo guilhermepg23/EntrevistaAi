@@ -75,3 +75,6 @@ services:
       # secret JOBS_TOKEN do GitHub (ver .github/workflows/lembretes.yml).
       - key: JOBS_TOKEN
         sync: false
+      # Sentry (erros do backend). Vazio = desligado.
+      - key: SENTRY_DSN
+        sync: false

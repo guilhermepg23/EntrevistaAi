@@ -332,6 +332,13 @@ Publicado e validado ponta a ponta em produção:
   `MAIL_USERNAME`, `MAIL_PASSWORD`). Sem nenhum dos dois, o backend sobe normalmente e só
   **loga** o link em vez de enviar; os convites seguem funcionando pelo link copiado na
   tela. O log de início mostra o canal escolhido: `[MAIL_CANAL] brevo`, `smtp` ou `nenhum`.
+- **Monitoramento de erros** (opcional): Sentry, desligado enquanto não houver DSN.
+  `SENTRY_DSN` no Render (projeto Spring Boot no Sentry) e `VITE_SENTRY_DSN` na Vercel
+  (projeto React; exige um novo deploy, porque entra no build). Vão só os erros 500, as
+  falhas da IA e de email, sem dados pessoais e com os tokens tirados das URLs.
+- **Cold start e queda:** um monitor do UptimeRobot (grátis) chama `/health` a cada 5 min,
+  o que mantém o Render acordado (750 h/mês cobrem um serviço 24 h) e avisa por email se o
+  backend cair. Um segundo monitor olha o site. O front também chama `/health` ao abrir.
 
 ## Próximos passos
 

@@ -1,5 +1,7 @@
 package com.guilherme.entrevistaia.mail;
 
+import io.sentry.Sentry;
+import io.sentry.SentryLevel;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
@@ -98,6 +100,7 @@ public class EmailSender {
             // A mensagem da Brevo explica o motivo (remetente não verificado,
             // chave inválida...) e não traz a chave nem o corpo do email.
             log.error("[{}_MAIL_ERROR] canal=brevo destinatario={} erro={}", tipo, destinatario, e.getMessage());
+            reportarFalha(tipo, "brevo");
             return false;
         }
     }
@@ -114,7 +117,20 @@ public class EmailSender {
             return true;
         } catch (MailException e) {
             log.error("[{}_MAIL_ERROR] canal=smtp destinatario={} erro={}", tipo, destinatario, e.getMessage(), e);
+            reportarFalha(tipo, "smtp");
             return false;
         }
+    }
+
+    // Avisa o Sentry (v1.4, item 5) que um email não saiu: chave da Brevo
+    // vencida ou remetente desverificado fazem todos os emails falharem calados.
+    // Vai só o tipo e o canal: nem o destinatário nem a mensagem do provedor,
+    // que pode repetir o endereço.
+    private static void reportarFalha(String tipo, String canal) {
+        Sentry.withScope(scope -> {
+            scope.setTag("email.tipo", tipo);
+            scope.setTag("email.canal", canal);
+            Sentry.captureMessage("Falha ao enviar email (" + tipo + ", " + canal + ")", SentryLevel.ERROR);
+        });
     }
 }

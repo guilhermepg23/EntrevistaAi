@@ -1,5 +1,6 @@
 package com.guilherme.entrevistaia.controller;
 
+import io.sentry.Sentry;
 import com.guilherme.entrevistaia.ai.AiSupportChat;
 import com.guilherme.entrevistaia.dto.SupportChatRequest;
 import com.guilherme.entrevistaia.entity.User;
@@ -65,6 +66,7 @@ public class SupportController {
                 emitter.complete();
             } catch (Exception e) {
                 log.error("[SUPPORT_CHAT_ERROR] userId={} erro={}", user.getId(), e.getMessage(), e);
+                Sentry.captureException(e);
                 try {
                     emitter.send(SseEmitter.event().name("error")
                         .data(Map.of("message", MENSAGEM_FALHA), MediaType.APPLICATION_JSON));

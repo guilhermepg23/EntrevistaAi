@@ -78,6 +78,14 @@
             <version>2.6.0</version>
         </dependency>
 
+        <!-- Sentry: envia os erros inesperados (500 e falhas da IA) para o painel
+             do Sentry. Sem SENTRY_DSN fica desligado (ver application.yml). -->
+        <dependency>
+            <groupId>io.sentry</groupId>
+            <artifactId>sentry-spring-boot-starter-jakarta</artifactId>
+            <version>8.67.0</version>
+        </dependency>
+
         <!-- Extração de texto do PDF do currículo (POST /interviews/{id}/resume),
              pra mandar pra IA analisar — sem isso teríamos que aceitar o
              currículo já em texto puro, o que não é realista pro usuário. -->

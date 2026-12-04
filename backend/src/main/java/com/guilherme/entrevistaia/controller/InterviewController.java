@@ -1,5 +1,6 @@
 package com.guilherme.entrevistaia.controller;
 
+import io.sentry.Sentry;
 import com.guilherme.entrevistaia.ai.AiAudioTranscriber;
 import com.guilherme.entrevistaia.ai.AiQuestionResult;
 import com.guilherme.entrevistaia.ai.AiQuestionStreamGenerator;
@@ -128,6 +129,7 @@ public class InterviewController {
                 emitter.complete();
             } catch (Exception e) {
                 log.error("[STREAM_QUESTION_ERROR] interviewId={} erro={}", id, e.getMessage(), e);
+                Sentry.captureException(e);
                 try {
                     emitter.send(SseEmitter.event().name("error").data(e.getMessage()));
                 } catch (IOException ignored) {

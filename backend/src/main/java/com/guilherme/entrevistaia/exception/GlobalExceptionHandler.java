@@ -1,5 +1,6 @@
 package com.guilherme.entrevistaia.exception;
 
+import io.sentry.Sentry;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
@@ -29,6 +30,7 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(AiResponseParseException.class)
     public ResponseEntity<ErrorResponse> handleAiParse(AiResponseParseException ex) {
         log.error("[{}] {}", ex.getErrorCode(), ex.getMessage(), ex);
+        reportar(ex);
         return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE)
             .body(new ErrorResponse(ex.getErrorCode(), "Não foi possível processar a resposta da IA no momento."));
     }
@@ -43,6 +45,7 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(AiRetriesExhaustedException.class)
     public ResponseEntity<ErrorResponse> handleRetriesExhausted(AiRetriesExhaustedException ex) {
         log.error("[{}] {}", ex.getErrorCode(), ex.getMessage());
+        reportar(ex);
         return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE)
             .body(new ErrorResponse(ex.getErrorCode(), "Serviço de IA indisponível no momento. Tente novamente em instantes."));
     }
@@ -85,6 +88,7 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(AiStreamingException.class)
     public ResponseEntity<ErrorResponse> handleAiStreaming(AiStreamingException ex) {
         log.error("[{}] {}", ex.getErrorCode(), ex.getMessage());
+        reportar(ex);
         return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE)
             .body(new ErrorResponse(ex.getErrorCode(), "Não foi possível gerar a pergunta em tempo real. Tente novamente."));
     }
@@ -92,6 +96,7 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(AudioTranscriptionException.class)
     public ResponseEntity<ErrorResponse> handleAudioTranscription(AudioTranscriptionException ex) {
         log.error("[{}] {}", ex.getErrorCode(), ex.getMessage(), ex);
+        reportar(ex);
         return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE)
             .body(new ErrorResponse(ex.getErrorCode(), "Não foi possível transcrever o áudio. Tente de novo ou digite a resposta."));
     }
@@ -221,7 +226,19 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ErrorResponse> handleUnexpected(Exception ex) {
         String traceId = UUID.randomUUID().toString();
         log.error("[UNEXPECTED_ERROR] traceId={} - {}", traceId, ex.getMessage(), ex);
+        Sentry.withScope(scope -> {
+            scope.setTag("traceId", traceId);
+            Sentry.captureException(ex);
+        });
         return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
             .body(new ErrorResponse("UNEXPECTED_ERROR", "Erro interno. Referência: " + traceId));
+    }
+
+    // Manda o erro para o Sentry (v1.4, item 5). Só os erros que pedem atenção
+    // passam por aqui: as falhas da IA (OpenAI fora, cota, resposta quebrada) e
+    // o 500. Os 4xx são o usuário errando ou a regra barrando, e ficariam só
+    // como ruído. Sem SENTRY_DSN, a chamada não faz nada.
+    private static void reportar(Exception ex) {
+        Sentry.captureException(ex);
     }
 }
