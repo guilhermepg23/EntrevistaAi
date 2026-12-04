@@ -224,6 +224,16 @@ public class GlobalExceptionHandler {
     // no servidor, sem expor detalhes internos numa resposta HTTP pública.
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ErrorResponse> handleUnexpected(Exception ex) {
+        // Erros de requisição do próprio Spring (método errado → 405, Content-Type
+        // errado → 415, parâmetro faltando → 400, upload grande demais → 413)
+        // já sabem o seu status. Sem isso viravam 500 e iam para o Sentry a cada
+        // robô que bate num endpoint com o método errado.
+        if (ex instanceof org.springframework.web.ErrorResponse springError
+                && springError.getStatusCode().is4xxClientError()) {
+            log.info("[INVALID_REQUEST] {}", ex.getMessage());
+            return ResponseEntity.status(springError.getStatusCode())
+                .body(new ErrorResponse("INVALID_REQUEST", "Requisição inválida."));
+        }
         String traceId = UUID.randomUUID().toString();
         log.error("[UNEXPECTED_ERROR] traceId={} - {}", traceId, ex.getMessage(), ex);
         Sentry.withScope(scope -> {

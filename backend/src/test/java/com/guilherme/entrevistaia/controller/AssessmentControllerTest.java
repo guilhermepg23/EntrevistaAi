@@ -77,6 +77,22 @@ class AssessmentControllerTest {
     }
 
     @Test
+    void metodoErradoResponde405EmVezDe500() throws Exception {
+        mockMvc.perform(put("/assessments").with(authentication(auth(recrutador))))
+            .andExpect(status().isMethodNotAllowed())
+            .andExpect(jsonPath("$.errorCode").value("INVALID_REQUEST"));
+    }
+
+    @Test
+    void contentTypeErradoResponde415EmVezDe500() throws Exception {
+        mockMvc.perform(post("/assessments").with(authentication(auth(recrutador)))
+                .contentType("text/plain").content("oi"))
+            .andExpect(status().isUnsupportedMediaType())
+            .andExpect(jsonPath("$.errorCode").value("INVALID_REQUEST"));
+        verifyNoInteractions(assessmentService);
+    }
+
+    @Test
     void idQueNaoEUuidResponde404() throws Exception {
         mockMvc.perform(get("/assessments/nao-e-uuid").with(authentication(auth(recrutador))))
             .andExpect(status().isNotFound())

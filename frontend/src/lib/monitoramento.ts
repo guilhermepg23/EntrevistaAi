@@ -1,6 +1,6 @@
-// Monitoramento de erros do front (v1.4, item 5). Só liga com VITE_SENTRY_DSN
-// definida no build. A biblioteca do Sentry vem num pedaço separado do JS,
-// baixado só nesse caso: sem DSN, o site não carrega nada a mais.
+// Monitoramento de erros do front (v1.4, item 5). Liga no build de produção
+// (DSN abaixo) ou com VITE_SENTRY_DSN. A biblioteca do Sentry vem num pedaço
+// separado do JS, baixado só com DSN: em dev, o site não carrega nada a mais.
 //
 // Sem dados pessoais: nada de usuário, e as URLs (da página, das chamadas à
 // API, da navegação) saem sem query string e sem tokens. Os links de convite,
@@ -31,7 +31,17 @@ function limparCampo(obj: Record<string, unknown> | undefined, campo: string) {
   if (obj && typeof obj[campo] === 'string') obj[campo] = limparUrl(obj[campo] as string);
 }
 
-export function iniciarMonitoramento(dsn: string | undefined = import.meta.env.VITE_SENTRY_DSN) {
+// DSN do projeto entrevix-frontend no Sentry. Fica no código porque a Vercel não
+// entrega as variáveis ao build de produção (mesmo problema da VITE_API_URL, ver
+// api/config.ts). Não é segredo: o DSN do front vai no JS de qualquer jeito e só
+// permite enviar erros. Vale só no build de produção, para o `npm run dev` e os
+// testes não mandarem nada; VITE_SENTRY_DSN, se vier, tem prioridade.
+const DSN_PRODUCAO =
+  'https://3fa737d8be34d0a294d4ee39390f5c32@o4512543477989376.ingest.us.sentry.io/4512543627345920';
+
+export function iniciarMonitoramento(
+  dsn: string | undefined = import.meta.env.VITE_SENTRY_DSN || (import.meta.env.PROD ? DSN_PRODUCAO : undefined),
+) {
   if (!dsn || sentry) return;
   sentry = import('@sentry/react')
     .then(S => {
