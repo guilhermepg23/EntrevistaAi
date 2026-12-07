@@ -189,3 +189,5 @@ Itens que dá para desenvolver sem LGPD e sem email, com o esforço estimado:
 - **Queda:** o mesmo monitor do UptimeRobot avisa por email quando `/health` para de responder; um segundo monitor olha o site.
 - **Fora do código (o usuário faz, sem passar chaves pelo chat):** criar a conta no Sentry com dois projetos (Spring Boot e React), colar `SENTRY_DSN` no Render e `VITE_SENTRY_DSN` na Vercel (e fazer um novo deploy na Vercel); criar a conta no UptimeRobot com os dois monitores.
 - **Verificação:** back 370, front 415, build ok. Sem DSN, o build não baixa o Sentry (o pedaço só é pedido por `import()` dinâmico).
+
+**Publicado como v1.10.0 em 2026-12-07** (tag `v1.10.0`), com os itens 4 e 5. Sentry ligado no back e no front (o DSN do front ficou no código como reserva, porque a Vercel não entregava `VITE_SENTRY_DSN` ao build), erros 4xx do Spring fora do Sentry, e os dois monitores do UptimeRobot (`/health` e site) verdes.

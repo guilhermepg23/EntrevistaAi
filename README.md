@@ -301,6 +301,16 @@ Planos e decisões em [docs/ROADMAP-v1.4.md](docs/ROADMAP-v1.4.md) (item 11).
 
 Planos e decisões em [docs/ROADMAP-v1.4.md](docs/ROADMAP-v1.4.md) (item 3).
 
+## v1.10: servidor acordado e monitoramento de erros
+
+- **Sem espera na primeira visita:** um monitor do UptimeRobot chama `/health` a cada 5 min
+  e mantém o backend acordado; o front também chama `/health` assim que abre.
+- **Queda avisada por email:** monitores do UptimeRobot no `/health` e no site.
+- **Erros no Sentry:** back e front mandam os erros 500, as falhas da IA, do streaming, do
+  chatbot e do email, sem dados pessoais e com os tokens tirados das URLs. Erros 4xx não vão.
+
+Planos e decisões em [docs/ROADMAP-v1.4.md](docs/ROADMAP-v1.4.md) (itens 4 e 5).
+
 ## Deploy
 
 Publicado e validado ponta a ponta em produção:
@@ -332,7 +342,7 @@ Publicado e validado ponta a ponta em produção:
   `MAIL_USERNAME`, `MAIL_PASSWORD`). Sem nenhum dos dois, o backend sobe normalmente e só
   **loga** o link em vez de enviar; os convites seguem funcionando pelo link copiado na
   tela. O log de início mostra o canal escolhido: `[MAIL_CANAL] brevo`, `smtp` ou `nenhum`.
-- **Monitoramento de erros** (opcional): Sentry, desligado enquanto não houver DSN.
+- **Monitoramento de erros:** Sentry, ligado em produção (sem DSN, fica desligado).
   `SENTRY_DSN` no Render (projeto Spring Boot no Sentry) e `VITE_SENTRY_DSN` na Vercel
   (projeto React; exige um novo deploy, porque entra no build). Vão só os erros 500, as
   falhas da IA e de email, sem dados pessoais e com os tokens tirados das URLs.
@@ -342,7 +352,7 @@ Publicado e validado ponta a ponta em produção:
 
 ## Próximos passos
 
-A v1.9.0 está no ar, com a confirmação de email no cadastro. As próximas ideias, por bloco e em ordem de prioridade, estão em
+A v1.10.0 está no ar, com o servidor acordado pelo UptimeRobot e o monitoramento de erros no Sentry. As próximas ideias, por bloco e em ordem de prioridade, estão em
 [docs/ROADMAP-v1.4.md](docs/ROADMAP-v1.4.md).
 
 Pendências:
