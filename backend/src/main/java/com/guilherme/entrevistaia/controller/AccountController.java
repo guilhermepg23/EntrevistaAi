@@ -45,6 +45,13 @@ public class AccountController {
         return ResponseEntity.ok(AccountResponse.from(user));
     }
 
+    // POST /account/termos — aceite dos Termos de uso e da Política de
+    // privacidade por quem já tinha conta (o aviso aparece ao entrar).
+    @PostMapping("/termos")
+    public ResponseEntity<AccountResponse> acceptTerms(@AuthenticationPrincipal User user) {
+        return ResponseEntity.ok(AccountResponse.from(accountService.aceitarTermos(user)));
+    }
+
     // PATCH /account — edita o nome de exibição. Devolve os detalhes já
     // atualizados pro front atualizar o header/sessão.
     @PatchMapping

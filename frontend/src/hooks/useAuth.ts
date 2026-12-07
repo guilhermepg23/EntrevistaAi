@@ -4,6 +4,7 @@ import { createElement } from 'react';
 import type { TipoConta } from '../types/interview';
 import { recarregarPagina } from '../lib/navegador';
 import { tokenVencido } from '../lib/jwt';
+import { esquecerTermos } from '../lib/legal';
 
 const TOKEN_KEY = 'token';
 const NOME_KEY = 'nome';
@@ -52,6 +53,7 @@ function limparSessao() {
   localStorage.removeItem(NOME_KEY);
   localStorage.removeItem(TIPO_KEY);
   localStorage.removeItem(EMAIL_CONFIRMADO_KEY);
+  esquecerTermos();
 }
 
 // Sessão que venceu enquanto o app estava fechado: o estado inicial já nasce

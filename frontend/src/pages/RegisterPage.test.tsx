@@ -6,6 +6,7 @@ import { ApiError } from '../api/client';
 import { renderWithProviders } from '../test-utils';
 import { authApi } from '../api/authApi';
 import { useSlowRequestHint } from '../hooks/useSlowRequestHint';
+import { termosEmDiaNesteNavegador } from '../lib/legal';
 
 const navigateSpy = vi.fn();
 vi.mock('react-router-dom', async (importOriginal) => {
@@ -45,6 +46,7 @@ describe('RegisterPage', () => {
     await user.type(screen.getByLabelText('CPF'), cpf);
     await user.type(screen.getByLabelText('Senha'), senha);
     await user.type(screen.getByLabelText('Confirmar senha'), confirmar);
+    await user.click(screen.getByRole('checkbox', { name: /Li e aceito/ }));
   }
 
   async function preencherEEnviar(user: ReturnType<typeof userEvent.setup>) {
@@ -70,7 +72,7 @@ describe('RegisterPage', () => {
     await waitFor(() => expect(navigateSpy).toHaveBeenCalledWith('/'));
     // Sem mexer na escolha, o cadastro é de candidato.
     expect(authApi.register).toHaveBeenCalledWith({
-      email: 'bruno@teste.com', senha: 'segredo123', nome: 'Bruno', tipo: 'CANDIDATO', cpf: '52998224725',
+      email: 'bruno@teste.com', senha: 'segredo123', nome: 'Bruno', tipo: 'CANDIDATO', cpf: '52998224725', aceitouTermos: true,
     });
     expect(localStorage.getItem('token')).toBe('tok-novo');
     // Cadastro comum: a sessão começa com o aviso de confirmar o email.
@@ -98,6 +100,7 @@ describe('RegisterPage', () => {
     if (cnpj) await user.type(screen.getByLabelText('CNPJ da empresa (opcional)'), cnpj);
     await user.type(screen.getByLabelText('Senha'), 'segredo123');
     await user.type(screen.getByLabelText('Confirmar senha'), 'segredo123');
+    await user.click(screen.getByRole('checkbox', { name: /Li e aceito/ }));
     await user.click(screen.getByRole('button', { name: 'Cadastrar' }));
   }
 
@@ -112,7 +115,7 @@ describe('RegisterPage', () => {
     expect(screen.queryByLabelText('CPF')).not.toBeInTheDocument();
     await waitFor(() => expect(navigateSpy).toHaveBeenCalledWith('/'));
     expect(authApi.register).toHaveBeenCalledWith({
-      email: 'bruno@teste.com', senha: 'segredo123', nome: 'Bruno', tipo: 'RECRUTADOR', nomeEmpresa: 'Acme',
+      email: 'bruno@teste.com', senha: 'segredo123', nome: 'Bruno', tipo: 'RECRUTADOR', nomeEmpresa: 'Acme', aceitouTermos: true,
     });
     expect(localStorage.getItem('tipo')).toBe('RECRUTADOR');
   });
@@ -142,7 +145,7 @@ describe('RegisterPage', () => {
     await preencherRecrutador(user, '11222333000181');
 
     await waitFor(() => expect(authApi.register).toHaveBeenCalledWith({
-      email: 'bruno@teste.com', senha: 'segredo123', nome: 'Bruno', tipo: 'RECRUTADOR', nomeEmpresa: 'Acme', cnpj: '11222333000181',
+      email: 'bruno@teste.com', senha: 'segredo123', nome: 'Bruno', tipo: 'RECRUTADOR', nomeEmpresa: 'Acme', cnpj: '11222333000181', aceitouTermos: true,
     }));
   });
 
@@ -201,6 +204,38 @@ describe('RegisterPage', () => {
     expect(navigateSpy).not.toHaveBeenCalled();
   });
 
+  it('sem aceitar os Termos: mostra erro na caixa e nem chama a API', async () => {
+    const user = userEvent.setup();
+    renderWithProviders(<RegisterPage />, { route: '/register' });
+
+    await preencher(user);
+    // preencher marca a caixa; desmarca para simular quem não aceitou.
+    await user.click(screen.getByRole('checkbox', { name: /Li e aceito/ }));
+    await user.click(screen.getByRole('button', { name: 'Cadastrar' }));
+
+    expect(await screen.findByText(/aceite os Termos de uso/)).toBeInTheDocument();
+    expect(screen.getByRole('checkbox', { name: /Li e aceito/ })).toHaveAttribute('aria-invalid', 'true');
+    expect(authApi.register).not.toHaveBeenCalled();
+  });
+
+  it('os links dos Termos e da Política abrem em outra aba, sem perder o formulário', () => {
+    renderWithProviders(<RegisterPage />, { route: '/register' });
+
+    expect(screen.getByRole('link', { name: 'Termos de uso' })).toHaveAttribute('target', '_blank');
+    expect(screen.getByRole('link', { name: 'Política de privacidade' })).toHaveAttribute('href', '/privacidade');
+  });
+
+  it('cadastro com sucesso: o aviso dos Termos não aparece depois (o navegador lembra do aceite)', async () => {
+    const user = userEvent.setup();
+    vi.mocked(authApi.register).mockResolvedValue({ token: 'tok-novo', nome: 'Bruno', tipo: 'CANDIDATO', emailConfirmado: false });
+    renderWithProviders(<RegisterPage />, { route: '/register' });
+
+    await preencherEEnviar(user);
+
+    await waitFor(() => expect(navigateSpy).toHaveBeenCalledWith('/'));
+    expect(termosEmDiaNesteNavegador()).toBe(true);
+  });
+
   it('senha e confirmação diferentes: mostra erro e nem chama a API', async () => {
     const user = userEvent.setup();
     renderWithProviders(<RegisterPage />, { route: '/register' });
@@ -229,6 +264,7 @@ describe('RegisterPage', () => {
     await userEvent.type(screen.getByLabelText('CPF'), '52998224725');
     await userEvent.type(screen.getByLabelText('Senha'), 'segredo1');
     await userEvent.type(screen.getByLabelText('Confirmar senha'), 'segredo1');
+    await userEvent.click(screen.getByRole('checkbox', { name: /Li e aceito/ }));
     await userEvent.click(screen.getByRole('button', { name: 'Cadastrar' }));
 
     const campo = await screen.findByLabelText(/^Email/);

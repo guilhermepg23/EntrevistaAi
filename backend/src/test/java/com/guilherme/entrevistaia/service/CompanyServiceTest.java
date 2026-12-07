@@ -309,6 +309,7 @@ class CompanyServiceTest {
         assertThat(criado.getTipo()).isEqualTo(TipoConta.RECRUTADOR);
         assertThat(criado.getCompany()).isSameAs(acme);
         assertThat(criado.getPapelEmpresa()).isEqualTo(PapelEmpresa.RECRUTADOR);
+        assertThat(criado.termosPendentes()).isFalse();
         assertThat(invite.getAceitoEm()).isNotNull();
     }
 

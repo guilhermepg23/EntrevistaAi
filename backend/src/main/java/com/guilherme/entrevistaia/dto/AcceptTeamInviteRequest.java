@@ -1,5 +1,6 @@
 package com.guilherme.entrevistaia.dto;
 
+import jakarta.validation.constraints.AssertTrue;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 
@@ -8,5 +9,7 @@ import jakarta.validation.constraints.Size;
 // empresa de quem convidou, como RECRUTADOR).
 public record AcceptTeamInviteRequest(
     @NotBlank String nome,
-    @NotBlank @Size(min = 6) String senha
+    @NotBlank @Size(min = 6) String senha,
+    // Mesmo aceite do cadastro (LGPD); ausente conta como false (400).
+    @AssertTrue(message = "é preciso aceitar os Termos de uso e a Política de privacidade") boolean aceitouTermos
 ) {}

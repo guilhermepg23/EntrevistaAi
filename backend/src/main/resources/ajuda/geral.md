@@ -24,6 +24,13 @@ Fica no menu que abre ao clicar no seu nome, no canto superior direito.
 - **Sair:** no mesmo menu. Ao sair, os rascunhos guardados no navegador são apagados.
 - O email não pode ser trocado pelo app.
 
+## Termos de uso e privacidade
+- Os documentos ficam em /termos e /privacidade, com links no cadastro e no rodapé da página inicial.
+- No cadastro (e ao aceitar um convite de equipe), é obrigatório marcar "Li e aceito os Termos de uso e a Política de privacidade".
+- Quem já tinha conta vê, ao entrar, o aviso "Termos de uso e privacidade" e escolhe "Li e aceito" ou "Sair". Sem aceitar, não dá para continuar usando a conta; quem não concordar pode excluir a conta em Minha conta.
+- Pedidos sobre os dados pessoais (acesso, correção, portabilidade, revisão de uma avaliação da IA) vão para o email de contato que está na Política de privacidade.
+- O áudio das respostas e o PDF do currículo não são guardados; as mensagens deste chat de ajuda também não.
+
 ## Coisas que acontecem com qualquer conta
 - **Servidor acordando:** o servidor dorme depois de uns 15 minutos sem uso. A primeira ação depois disso pode levar até 1 minuto, e o app mostra um aviso. Basta esperar; não é erro.
 - **Versão nova:** quando sai uma versão nova, aparece o aviso "Nova versão disponível" no topo. Recarregue a página para usar a versão nova.

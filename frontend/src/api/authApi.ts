@@ -14,6 +14,9 @@ export interface RegisterDados {
   // Token do link do teste (/teste/:token) quando o cadastro vem de lá: com o
   // convite para este email, a conta já nasce confirmada.
   conviteTeste?: string;
+  // Caixa "Li e aceito os Termos de uso e a Política de privacidade" (LGPD).
+  // O backend recusa o cadastro sem ela (400).
+  aceitouTermos: boolean;
 }
 
 export const authApi = {
@@ -32,11 +35,11 @@ export const authApi = {
     apiFetch(`${API_BASE}/auth/team-invites/${encodeURIComponent(token)}`)
       .then(res => handleAuthResponse<PublicTeamInvite>(res)),
 
-  acceptTeamInvite: (token: string, nome: string, senha: string) =>
+  acceptTeamInvite: (token: string, nome: string, senha: string, aceitouTermos: boolean) =>
     apiFetch(`${API_BASE}/auth/team-invites/${encodeURIComponent(token)}/accept`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ nome, senha }),
+      body: JSON.stringify({ nome, senha, aceitouTermos }),
     }).then(res => handleAuthResponse<AuthResponse>(res)),
 
   // Convite de teste de empresa (pública: quem abre o link pode não ter

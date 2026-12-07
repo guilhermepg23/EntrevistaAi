@@ -24,7 +24,10 @@ public record AccountResponse(
     // Foto do recrutador (GET /images/{id}); null sem foto ou se candidato.
     UUID fotoId,
     // false até abrir o link do email de confirmação (v1.4, item 3).
-    boolean emailConfirmado
+    boolean emailConfirmado,
+    // true enquanto a conta não aceitou a versão atual dos Termos de uso e da
+    // Política de privacidade (ver TermosDeUso); o front mostra o aviso.
+    boolean termosPendentes
 ) {
     public static AccountResponse from(User user) {
         return new AccountResponse(
@@ -36,7 +39,8 @@ public record AccountResponse(
             user.getCompany() != null ? user.getCompany().getNome() : null,
             user.getPapelEmpresa(),
             user.getFotoId(),
-            user.emailConfirmado()
+            user.emailConfirmado(),
+            user.termosPendentes()
         );
     }
 

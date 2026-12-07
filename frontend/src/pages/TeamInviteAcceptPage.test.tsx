@@ -51,10 +51,11 @@ describe('TeamInviteAcceptPage', () => {
     await user.type(screen.getByLabelText('Seu nome'), 'Bia');
     await user.type(screen.getByLabelText('Senha'), 'segredo1');
     await user.type(screen.getByLabelText('Confirmar senha'), 'segredo1');
+    await user.click(screen.getByRole('checkbox', { name: /Li e aceito/ }));
     await user.click(screen.getByRole('button', { name: 'Aceitar convite' }));
 
     expect(authApi.getTeamInvite).toHaveBeenCalledWith('tok123');
-    await waitFor(() => expect(authApi.acceptTeamInvite).toHaveBeenCalledWith('tok123', 'Bia', 'segredo1'));
+    await waitFor(() => expect(authApi.acceptTeamInvite).toHaveBeenCalledWith('tok123', 'Bia', 'segredo1', true));
     expect(localStorage.getItem('tipo')).toBe('RECRUTADOR');
     expect(navigateSpy).toHaveBeenCalledWith('/', { replace: true });
   });
@@ -70,6 +71,20 @@ describe('TeamInviteAcceptPage', () => {
     await user.click(screen.getByRole('button', { name: 'Aceitar convite' }));
 
     expect(screen.getByText('As senhas não conferem.')).toBeInTheDocument();
+    expect(authApi.acceptTeamInvite).not.toHaveBeenCalled();
+  });
+
+  it('sem aceitar os Termos: mostra erro na caixa e nem chama a API', async () => {
+    const user = userEvent.setup();
+    render();
+    await screen.findByLabelText('Seu nome');
+
+    await user.type(screen.getByLabelText('Seu nome'), 'Bia');
+    await user.type(screen.getByLabelText('Senha'), 'segredo1');
+    await user.type(screen.getByLabelText('Confirmar senha'), 'segredo1');
+    await user.click(screen.getByRole('button', { name: 'Aceitar convite' }));
+
+    expect(screen.getByText(/aceite os Termos de uso/)).toBeInTheDocument();
     expect(authApi.acceptTeamInvite).not.toHaveBeenCalled();
   });
 

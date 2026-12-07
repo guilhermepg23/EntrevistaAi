@@ -205,6 +205,9 @@ export interface AccountDetails {
   fotoId?: string | null;
   // false até abrir o link do email de confirmação (v1.4, item 3).
   emailConfirmado?: boolean;
+  // true enquanto a conta não aceitou a versão atual dos Termos e da Política
+  // de privacidade (LGPD). Ausente (backend antigo) = em dia.
+  termosPendentes?: boolean;
 }
 
 // ---------------------------------------------------------- modo empresa

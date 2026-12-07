@@ -108,6 +108,8 @@ public class AuthController {
         user.setTipo(tipo);
         // Nunca salvamos request.senha() direto — sempre passa pelo BCrypt antes.
         user.setSenhaHash(passwordEncoder.encode(request.senha()));
+        // @AssertTrue no RegisterRequest garantiu que a caixa veio marcada.
+        user.aceitarTermos(OffsetDateTime.now());
         // Cadastro pelo link de um teste de empresa enviado a este email: o
         // email já está provado. Nos outros casos, vai o link de confirmação.
         boolean provadoPeloConvite = tipo == TipoConta.CANDIDATO

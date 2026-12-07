@@ -25,6 +25,8 @@ import { CandidateResultPage } from './pages/CandidateResultPage';
 import { ComparacaoCandidatosPage } from './pages/ComparacaoCandidatosPage';
 import { NaoEncontradoPage } from './pages/NaoEncontradoPage';
 import { LandingPage } from './pages/LandingPage';
+import { TermosPage } from './pages/TermosPage';
+import { PrivacidadePage } from './pages/PrivacidadePage';
 import { useAuth } from './hooks/useAuth';
 
 // "/" é a raiz de quem está logado, e cada tipo de conta tem a sua: o candidato
@@ -52,6 +54,8 @@ export function App() {
         <Route path="/esqueci-senha" element={<ForgotPasswordPage />} />
         <Route path="/redefinir-senha" element={<ResetPasswordPage />} />
         <Route path="/confirmar-email" element={<ConfirmarEmailPage />} />
+        <Route path="/termos" element={<TermosPage />} />
+        <Route path="/privacidade" element={<PrivacidadePage />} />
         <Route path="/relatorio-publico/:token" element={<PublicReportPage />} />
         <Route path="/convite-equipe/:token" element={<TeamInviteAcceptPage />} />
         {/* Pública: quem abre o link do teste pode não estar logado (a página manda pro login/cadastro). */}

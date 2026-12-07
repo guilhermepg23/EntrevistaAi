@@ -61,6 +61,31 @@ class AccountServiceTest {
         verify(userRepository).save(user);
     }
 
+    // Conta anterior à V17 (sem versão aceita): passa a ter a versão atual.
+    @Test
+    void aceitarTermos_contaAntigaRegistraVersaoAtualEData() {
+        assertThat(user.termosPendentes()).isTrue();
+
+        User out = service.aceitarTermos(user);
+
+        assertThat(out.termosPendentes()).isFalse();
+        assertThat(out.getTermosVersao()).isEqualTo(com.guilherme.entrevistaia.entity.TermosDeUso.VERSAO_ATUAL);
+        assertThat(out.getTermosAceitosEm()).isNotNull();
+        verify(userRepository).save(user);
+    }
+
+    // Aceitar de novo a mesma versão não muda a data do primeiro aceite.
+    @Test
+    void aceitarTermos_jaAceitaNaoRegravaNada() {
+        java.time.OffsetDateTime primeiro = java.time.OffsetDateTime.parse("2026-12-07T10:00:00Z");
+        user.aceitarTermos(primeiro);
+
+        service.aceitarTermos(user);
+
+        assertThat(user.getTermosAceitosEm()).isEqualTo(primeiro);
+        verify(userRepository, never()).save(user);
+    }
+
     @Test
     void changePassword_senhaAtualCorreta_troca() {
         when(passwordEncoder.matches("hash-atual-plano", "hash-atual")).thenReturn(true);

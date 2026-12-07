@@ -8,6 +8,7 @@ import { limparRascunhos } from '../lib/rascunho';
 import { AjudaChat } from './AjudaChat';
 import { AvisoConfirmarEmail } from './AvisoConfirmarEmail';
 import { AvisoNovaVersao } from './AvisoNovaVersao';
+import { AvisoTermos } from './AvisoTermos';
 import { LogoEmpresa } from './LogoEmpresa';
 
 // Rotas onde "Voltar" não faz sentido: a home é a raiz de quem está logado, e
@@ -20,6 +21,10 @@ const SEM_VOLTAR = new Set(['/', '/login']);
 const ROTA_ENTREVISTA = /^\/interview\/[^/]+\/?$/;
 
 const ROTAS_DE_ACESSO = new Set(['/login', '/register']);
+
+// Onde o aviso dos Termos não cobre a tela: as próprias páginas dos documentos
+// (para ler antes de aceitar) e Minha conta (para quem prefere excluir a conta).
+const SEM_AVISO_TERMOS = new Set(['/termos', '/privacidade', '/conta']);
 
 function BackButton() {
   const navigate = useNavigate();
@@ -176,6 +181,7 @@ export function Layout({ children }: { children: ReactNode }) {
       <main className="app-main">{children}</main>
       {/* key: trocar de conta na mesma aba recomeça a conversa do zero. */}
       {mostrarAjuda && <AjudaChat key={tipo} tipo={tipo} />}
+      {!SEM_AVISO_TERMOS.has(location.pathname) && <AvisoTermos onSair={handleLogout} />}
     </div>
   );
 }

@@ -13,6 +13,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.OffsetDateTime;
 import java.util.UUID;
 
 // Regras da tela "Minha conta" (GET/PATCH /account, POST /account/change-password,
@@ -54,6 +55,20 @@ public class AccountService {
         user.setNome(novoNome);
         userRepository.save(user);
         log.info("[ACCOUNT_NAME_UPDATED] userId={}", user.getId());
+        return user;
+    }
+
+    // POST /account/termos — a conta aceita a versão atual dos Termos de uso e
+    // da Política de privacidade (contas anteriores à V17 ou texto novo).
+    // Aceitar de novo a mesma versão não muda a data do primeiro aceite.
+    @Transactional
+    public User aceitarTermos(User principal) {
+        User user = carregar(principal.getId());
+        if (user.termosPendentes()) {
+            user.aceitarTermos(OffsetDateTime.now());
+            userRepository.save(user);
+            log.info("[ACCOUNT_TERMS_ACCEPTED] userId={} versao={}", user.getId(), user.getTermosVersao());
+        }
         return user;
     }
 

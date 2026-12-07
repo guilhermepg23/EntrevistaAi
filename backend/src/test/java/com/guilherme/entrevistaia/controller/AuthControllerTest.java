@@ -75,7 +75,7 @@ class AuthControllerTest {
         mockMvc.perform(post("/auth/register")
                 .contentType("application/json")
                 .content("""
-                    {"email": "novo@teste.com", "senha": "123456", "nome": "Fulano", "cpf": "%s"}
+                    {"aceitouTermos": true, "email": "novo@teste.com", "senha": "123456", "nome": "Fulano", "cpf": "%s"}
                     """.formatted(CPF_VALIDO)))
             .andExpect(status().isCreated())
             .andExpect(jsonPath("$.token").value("token-fake"))
@@ -84,7 +84,8 @@ class AuthControllerTest {
             .andExpect(jsonPath("$.tipo").value("CANDIDATO"))
             .andExpect(jsonPath("$.emailConfirmado").value(false));
 
-        verify(userRepository).save(any(User.class));
+        // O aceite dos Termos fica registrado com a versão atual.
+        verify(userRepository).save(argThat(u -> !u.termosPendentes() && u.getTermosAceitosEm() != null));
         // Cadastro comum: a conta nasce sem confirmar e o link vai por email.
         verify(emailConfirmacaoService).enviarLink(argThat(u -> !u.emailConfirmado()));
     }
@@ -100,7 +101,7 @@ class AuthControllerTest {
         mockMvc.perform(post("/auth/register")
                 .contentType("application/json")
                 .content("""
-                    {"email": "novo@teste.com", "senha": "123456", "nome": "Fulano", "cpf": "%s",
+                    {"aceitouTermos": true, "email": "novo@teste.com", "senha": "123456", "nome": "Fulano", "cpf": "%s",
                      "conviteTeste": "tok-convite"}
                     """.formatted(CPF_VALIDO)))
             .andExpect(status().isCreated())
@@ -146,7 +147,7 @@ class AuthControllerTest {
         mockMvc.perform(post("/auth/register")
                 .contentType("application/json")
                 .content("""
-                    {"email": "rh@empresa.com", "senha": "123456", "nome": "Recrutadora",
+                    {"aceitouTermos": true, "email": "rh@empresa.com", "senha": "123456", "nome": "Recrutadora",
                      "nomeEmpresa": "Acme", "cnpj": "11.222.333/0001-81", "tipo": "RECRUTADOR"}
                     """))
             .andExpect(status().isCreated())
@@ -163,7 +164,7 @@ class AuthControllerTest {
         mockMvc.perform(post("/auth/register")
                 .contentType("application/json")
                 .content("""
-                    {"email": "rh@empresa.com", "senha": "123456", "nome": "Recrutadora",
+                    {"aceitouTermos": true, "email": "rh@empresa.com", "senha": "123456", "nome": "Recrutadora",
                      "tipo": "RECRUTADOR"}
                     """))
             .andExpect(status().isBadRequest())
@@ -196,11 +197,37 @@ class AuthControllerTest {
         mockMvc.perform(post("/auth/team-invites/tok/accept")
                 .contentType("application/json")
                 .content("""
-                    {"nome": "Bia", "senha": "segredo1"}
+                    {"aceitouTermos": true, "nome": "Bia", "senha": "segredo1"}
                     """))
             .andExpect(status().isCreated())
             .andExpect(jsonPath("$.token").value("token-fake"))
             .andExpect(jsonPath("$.tipo").value("RECRUTADOR"));
+    }
+
+    // LGPD: sem a caixa dos Termos marcada, nem cadastro nem aceite de convite.
+    @Test
+    void register_semAceitarOsTermosRetorna400() throws Exception {
+        mockMvc.perform(post("/auth/register")
+                .contentType("application/json")
+                .content("""
+                    {"email": "novo@teste.com", "senha": "123456", "nome": "Fulano", "cpf": "%s"}
+                    """.formatted(CPF_VALIDO)))
+            .andExpect(status().isBadRequest())
+            .andExpect(jsonPath("$.errorCode").value("VALIDATION_ERROR"));
+
+        verify(userRepository, never()).save(any(User.class));
+    }
+
+    @Test
+    void acceptTeamInvite_semAceitarOsTermosRetorna400() throws Exception {
+        mockMvc.perform(post("/auth/team-invites/tok/accept")
+                .contentType("application/json")
+                .content("""
+                    {"aceitouTermos": false, "nome": "Bia", "senha": "segredo1"}
+                    """))
+            .andExpect(status().isBadRequest());
+
+        verify(companyService, never()).aceitarConvite(anyString(), anyString(), anyString());
     }
 
     @Test
@@ -211,7 +238,7 @@ class AuthControllerTest {
         mockMvc.perform(post("/auth/team-invites/velho/accept")
                 .contentType("application/json")
                 .content("""
-                    {"nome": "Bia", "senha": "segredo1"}
+                    {"aceitouTermos": true, "nome": "Bia", "senha": "segredo1"}
                     """))
             .andExpect(status().isNotFound())
             .andExpect(jsonPath("$.errorCode").value("COMPANY_INVITE_INVALID"));
@@ -222,7 +249,7 @@ class AuthControllerTest {
         mockMvc.perform(post("/auth/register")
                 .contentType("application/json")
                 .content("""
-                    {"email": "rh@empresa.com", "senha": "123456", "nome": "Recrutadora",
+                    {"aceitouTermos": true, "email": "rh@empresa.com", "senha": "123456", "nome": "Recrutadora",
                      "cnpj": "11222333000182", "tipo": "RECRUTADOR"}
                     """))
             .andExpect(status().isBadRequest())
@@ -238,7 +265,7 @@ class AuthControllerTest {
         mockMvc.perform(post("/auth/register")
                 .contentType("application/json")
                 .content("""
-                    {"email": "x@teste.com", "senha": "123456", "nome": "X", "tipo": "CANDIDATO"}
+                    {"aceitouTermos": true, "email": "x@teste.com", "senha": "123456", "nome": "X", "tipo": "CANDIDATO"}
                     """))
             .andExpect(status().isBadRequest())
             .andExpect(jsonPath("$.errorCode").value("VALIDATION_ERROR"));
@@ -251,7 +278,7 @@ class AuthControllerTest {
         mockMvc.perform(post("/auth/register")
                 .contentType("application/json")
                 .content("""
-                    {"email": "x@teste.com", "senha": "123456", "nome": "X",
+                    {"aceitouTermos": true, "email": "x@teste.com", "senha": "123456", "nome": "X",
                      "cpf": "%s", "tipo": "ADMIN"}
                     """.formatted(CPF_VALIDO)))
             .andExpect(status().isBadRequest())
@@ -270,7 +297,7 @@ class AuthControllerTest {
         mockMvc.perform(post("/auth/register")
                 .contentType("application/json")
                 .content("""
-                    {"email": "mascara@teste.com", "senha": "123456", "nome": "Fulano", "cpf": "529.982.247-25"}
+                    {"aceitouTermos": true, "email": "mascara@teste.com", "senha": "123456", "nome": "Fulano", "cpf": "529.982.247-25"}
                     """))
             .andExpect(status().isCreated());
 
@@ -285,7 +312,7 @@ class AuthControllerTest {
         mockMvc.perform(post("/auth/register")
                 .contentType("application/json")
                 .content("""
-                    {"email": "existente@teste.com", "senha": "123456", "nome": "Fulano", "cpf": "%s"}
+                    {"aceitouTermos": true, "email": "existente@teste.com", "senha": "123456", "nome": "Fulano", "cpf": "%s"}
                     """.formatted(CPF_VALIDO)))
             .andExpect(status().isConflict())
             .andExpect(jsonPath("$.errorCode").value("AUTH_EMAIL_TAKEN"));
@@ -301,7 +328,7 @@ class AuthControllerTest {
         mockMvc.perform(post("/auth/register")
                 .contentType("application/json")
                 .content("""
-                    {"email": "novo@teste.com", "senha": "123456", "nome": "Fulano", "cpf": "%s"}
+                    {"aceitouTermos": true, "email": "novo@teste.com", "senha": "123456", "nome": "Fulano", "cpf": "%s"}
                     """.formatted(CPF_VALIDO)))
             .andExpect(status().isConflict())
             .andExpect(jsonPath("$.errorCode").value("AUTH_CPF_TAKEN"));
@@ -314,7 +341,7 @@ class AuthControllerTest {
         mockMvc.perform(post("/auth/register")
                 .contentType("application/json")
                 .content("""
-                    {"email": "nao-e-email", "senha": "123456", "nome": "Fulano", "cpf": "%s"}
+                    {"aceitouTermos": true, "email": "nao-e-email", "senha": "123456", "nome": "Fulano", "cpf": "%s"}
                     """.formatted(CPF_VALIDO)))
             .andExpect(status().isBadRequest())
             .andExpect(jsonPath("$.errorCode").value("VALIDATION_ERROR"));
@@ -327,7 +354,7 @@ class AuthControllerTest {
         mockMvc.perform(post("/auth/register")
                 .contentType("application/json")
                 .content("""
-                    {"email": "valido@teste.com", "senha": "123", "nome": "Fulano", "cpf": "%s"}
+                    {"aceitouTermos": true, "email": "valido@teste.com", "senha": "123", "nome": "Fulano", "cpf": "%s"}
                     """.formatted(CPF_VALIDO)))
             .andExpect(status().isBadRequest())
             .andExpect(jsonPath("$.errorCode").value("VALIDATION_ERROR"));
@@ -338,7 +365,7 @@ class AuthControllerTest {
         mockMvc.perform(post("/auth/register")
                 .contentType("application/json")
                 .content("""
-                    {"email": "valido@teste.com", "senha": "123456", "nome": "Fulano"}
+                    {"aceitouTermos": true, "email": "valido@teste.com", "senha": "123456", "nome": "Fulano"}
                     """))
             .andExpect(status().isBadRequest())
             .andExpect(jsonPath("$.errorCode").value("VALIDATION_ERROR"));
@@ -351,7 +378,7 @@ class AuthControllerTest {
         mockMvc.perform(post("/auth/register")
                 .contentType("application/json")
                 .content("""
-                    {"email": "valido@teste.com", "senha": "123456", "nome": "Fulano", "cpf": "12345678900"}
+                    {"aceitouTermos": true, "email": "valido@teste.com", "senha": "123456", "nome": "Fulano", "cpf": "12345678900"}
                     """))
             .andExpect(status().isBadRequest())
             .andExpect(jsonPath("$.errorCode").value("VALIDATION_ERROR"));

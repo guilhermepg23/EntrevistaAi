@@ -69,6 +69,12 @@ public class User {
     // Do link guardamos só o hash do token (ver EmailConfirmacaoService).
     private OffsetDateTime emailConfirmadoEm;
 
+    // Versão dos Termos de uso e da Política de privacidade aceita (ver
+    // TermosDeUso) e quando. Null = nunca aceitou (contas anteriores à V17).
+    private String termosVersao;
+
+    private OffsetDateTime termosAceitosEm;
+
     @Column(name = "confirmacao_token_hash")
     private String confirmacaoTokenHash;
 
@@ -119,6 +125,19 @@ public class User {
     public void setEmailConfirmadoEm(OffsetDateTime emailConfirmadoEm) { this.emailConfirmadoEm = emailConfirmadoEm; }
 
     public boolean emailConfirmado() { return emailConfirmadoEm != null; }
+
+    public String getTermosVersao() { return termosVersao; }
+    public OffsetDateTime getTermosAceitosEm() { return termosAceitosEm; }
+
+    // Registra o aceite da versão atual dos Termos e da Política de privacidade.
+    public void aceitarTermos(OffsetDateTime quando) {
+        this.termosVersao = TermosDeUso.VERSAO_ATUAL;
+        this.termosAceitosEm = quando;
+    }
+
+    // true enquanto a pessoa não aceitou a versão atual (conta antiga ou texto
+    // novo): o front mostra o aviso para aceitar.
+    public boolean termosPendentes() { return !TermosDeUso.VERSAO_ATUAL.equals(termosVersao); }
 
     public String getConfirmacaoTokenHash() { return confirmacaoTokenHash; }
     public void setConfirmacaoTokenHash(String confirmacaoTokenHash) { this.confirmacaoTokenHash = confirmacaoTokenHash; }

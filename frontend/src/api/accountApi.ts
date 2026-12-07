@@ -32,6 +32,13 @@ export const accountApi = {
 
   // Manda de novo o link de confirmação. Menos de 1 min depois do último: 429
   // EMAIL_CONFIRM_TOO_SOON, com a mensagem de quanto falta.
+  // Aceite dos Termos de uso e da Política de privacidade por quem já tinha conta.
+  aceitarTermos: () =>
+    apiFetch(`${API_BASE}/account/termos`, {
+      method: 'POST',
+      headers: authHeaders(),
+    }).then(res => handleResponse<AccountDetails>(res)),
+
   reenviarConfirmacao: () =>
     apiFetch(`${API_BASE}/account/confirm-email/resend`, {
       method: 'POST',

@@ -26,6 +26,7 @@ import java.util.UUID;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.authentication;
@@ -73,6 +74,35 @@ class AccountControllerTest {
             .andExpect(jsonPath("$.email").value("ana@teste.com"))
             .andExpect(jsonPath("$.cpfMascarado").value("529.***.***-25"))
             .andExpect(jsonPath("$.tipo").value("CANDIDATO"));
+    }
+
+    // Conta sem aceite registrado: o front mostra o aviso dos Termos.
+    @Test
+    void me_contaSemAceiteVemComTermosPendentes() throws Exception {
+        mockMvc.perform(get("/account").with(authentication(auth())))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.termosPendentes").value(true));
+    }
+
+    @Test
+    void aceitarTermos_deveRetornar200ComTermosEmDia() throws Exception {
+        User aceito = new User();
+        aceito.setNome("Ana");
+        aceito.setEmail("ana@teste.com");
+        aceito.aceitarTermos(OffsetDateTime.now());
+        when(accountService.aceitarTermos(any(User.class))).thenReturn(aceito);
+
+        mockMvc.perform(post("/account/termos").with(authentication(auth())))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.termosPendentes").value(false));
+    }
+
+    @Test
+    void aceitarTermos_semAutenticacaoNaoPassa() throws Exception {
+        mockMvc.perform(post("/account/termos"))
+            .andExpect(status().is4xxClientError());
+
+        verify(accountService, never()).aceitarTermos(any(User.class));
     }
 
     // /account é comum aos dois tipos de conta — o recrutador também tem

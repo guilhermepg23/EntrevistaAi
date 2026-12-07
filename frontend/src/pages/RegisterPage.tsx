@@ -7,6 +7,8 @@ import { HintServidor } from '../components/HintServidor';
 import { CampoErro } from '../components/CampoErro';
 import { ApiError } from '../api/client';
 import { PasswordInput } from '../components/PasswordInput';
+import { AceiteTermos } from '../components/AceiteTermos';
+import { marcarTermosEmDia } from '../lib/legal';
 import { formatCpf, isValidCpf, onlyDigits } from '../lib/cpf';
 import { formatCnpj, isValidCnpj, onlyDigitsCnpj } from '../lib/cnpj';
 import { destinoSeguro } from '../lib/redirect';
@@ -47,7 +49,8 @@ export function RegisterPage() {
   const ehCandidato = caminho === 'CANDIDATO';
   const tipo: TipoConta = ehCandidato ? 'CANDIDATO' : 'RECRUTADOR';
   const [erro, setErro] = useState<string | null>(null);
-  const [errosCampo, setErrosCampo] = useState<Partial<Record<'email' | 'cpf' | 'cnpj' | 'confirmarSenha', string>>>({});
+  const [errosCampo, setErrosCampo] = useState<Partial<Record<'email' | 'cpf' | 'cnpj' | 'confirmarSenha' | 'termos', string>>>({});
+  const [aceitouTermos, setAceitouTermos] = useState(false);
   const [carregando, setCarregando] = useState(false);
   const { isAuthenticated, login } = useAuth();
   const navigate = useNavigate();
@@ -69,6 +72,7 @@ export function RegisterPage() {
     // Confirmação de senha é só no cliente — o backend recebe um campo só
     // (ver RegisterRequest). Barra o erro de digitação antes de gastar a chamada.
     if (senha !== confirmarSenha) erros.confirmarSenha = 'As senhas não conferem.';
+    if (!aceitouTermos) erros.termos = 'Para criar a conta, aceite os Termos de uso e a Política de privacidade.';
 
     setErrosCampo(erros);
     if (Object.keys(erros).length > 0) return;
@@ -80,6 +84,7 @@ export function RegisterPage() {
         senha,
         nome,
         tipo,
+        aceitouTermos,
         // Só os campos do tipo escolhido vão pro backend — se a pessoa
         // preencheu um e trocou de tipo, o outro não é enviado. O recrutador
         // funda a empresa aqui (vira administrador dela).
@@ -90,6 +95,8 @@ export function RegisterPage() {
               ...(cnpj !== '' ? { cnpj: onlyDigitsCnpj(cnpj) } : {}),
             }),
       });
+      // A conta acabou de aceitar a versão atual: o aviso dos Termos não aparece.
+      marcarTermosEmDia();
       login(resposta.token, resposta.nome, resposta.tipo, resposta.emailConfirmado);
       navigate(voltar ?? '/');
     } catch (err) {
@@ -200,6 +207,11 @@ export function RegisterPage() {
               />
               <CampoErro mensagem={errosCampo.confirmarSenha} />
             </label>
+            <AceiteTermos
+              marcado={aceitouTermos}
+              onChange={marcado => { setAceitouTermos(marcado); setErrosCampo({ ...errosCampo, termos: undefined }); }}
+              erro={errosCampo.termos}
+            />
             <button type="submit" disabled={carregando}>
               {carregando ? 'Cadastrando...' : 'Cadastrar'}
             </button>

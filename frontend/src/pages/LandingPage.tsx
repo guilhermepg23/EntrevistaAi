@@ -170,6 +170,8 @@ export function LandingPage() {
           <Link to="/login">Entrar</Link>
           <Link to="/register">Criar conta</Link>
           <a href="#empresas">Para empresas</a>
+          <Link to="/termos">Termos de uso</Link>
+          <Link to="/privacidade">Privacidade</Link>
         </nav>
       </footer>
     </div>

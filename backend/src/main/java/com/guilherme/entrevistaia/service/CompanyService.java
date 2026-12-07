@@ -412,6 +412,8 @@ public class CompanyService {
         // O link do convite chegou neste email: ele já está confirmado.
         user.setEmailConfirmadoEm(OffsetDateTime.now());
         user.setSenhaHash(passwordEncoder.encode(senha));
+        // O AcceptTeamInviteRequest só passa com a caixa dos Termos marcada.
+        user.aceitarTermos(OffsetDateTime.now());
         userRepository.save(user);
 
         invite.setAceitoEm(OffsetDateTime.now());

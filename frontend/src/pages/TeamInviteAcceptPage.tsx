@@ -9,6 +9,8 @@ import { LogoEmpresa } from '../components/LogoEmpresa';
 import { Carregando } from '../components/HintServidor';
 import { useAuth } from '../hooks/useAuth';
 import { PasswordInput } from '../components/PasswordInput';
+import { AceiteTermos } from '../components/AceiteTermos';
+import { marcarTermosEmDia } from '../lib/legal';
 import { formatarDataHora } from '../lib/datas';
 import type { PublicTeamInvite } from '../types/interview';
 
@@ -29,6 +31,8 @@ export function TeamInviteAcceptPage() {
   const [confirmar, setConfirmar] = useState('');
   const [erro, setErro] = useState<string | null>(null);
   const [erroConfirmacao, setErroConfirmacao] = useState<string | null>(null);
+  const [aceitouTermos, setAceitouTermos] = useState(false);
+  const [erroTermos, setErroTermos] = useState<string | null>(null);
   const [enviando, setEnviando] = useState(false);
 
   useEffect(() => {
@@ -49,12 +53,17 @@ export function TeamInviteAcceptPage() {
       setErroConfirmacao('As senhas não conferem.');
       return;
     }
+    if (!aceitouTermos) {
+      setErroTermos('Para entrar, aceite os Termos de uso e a Política de privacidade.');
+      return;
+    }
     setEnviando(true);
     try {
       // Se havia outra sessão aberta no navegador, ela dá lugar à conta nova.
       if (isAuthenticated) logout();
-      const resposta = await authApi.acceptTeamInvite(token, nome.trim(), senha);
+      const resposta = await authApi.acceptTeamInvite(token, nome.trim(), senha, aceitouTermos);
       login(resposta.token, resposta.nome, resposta.tipo, resposta.emailConfirmado);
+      marcarTermosEmDia();
       navigate('/', { replace: true });
     } catch (err) {
       setErro(err instanceof Error ? err.message : 'Erro ao aceitar o convite');
@@ -120,6 +129,11 @@ export function TeamInviteAcceptPage() {
             aria-invalid={Boolean(erroConfirmacao)} autoComplete="new-password" minLength={6} required />
           <CampoErro mensagem={erroConfirmacao} />
         </label>
+        <AceiteTermos
+          marcado={aceitouTermos}
+          onChange={marcado => { setAceitouTermos(marcado); setErroTermos(null); }}
+          erro={erroTermos ?? undefined}
+        />
         <button type="submit" disabled={enviando}>
           {enviando ? 'Entrando...' : 'Aceitar convite'}
         </button>

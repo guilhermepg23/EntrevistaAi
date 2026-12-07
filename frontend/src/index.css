@@ -2264,6 +2264,7 @@ p.convite-prazo-curto {
 
 .logo-empresa {
   flex-shrink: 0;
+  accent-color: var(--color-primary);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -2306,6 +2307,7 @@ p.convite-prazo-curto {
 /* Foto do recrutador (v1.2, etapa 3): redonda, cortada no centro. */
 .foto-usuario {
   flex-shrink: 0;
+  accent-color: var(--color-primary);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -2423,6 +2425,7 @@ p.convite-prazo-curto {
 
 .bubble-avatar {
   flex-shrink: 0;
+  accent-color: var(--color-primary);
   width: 30px;
   height: 30px;
   border-radius: 9px;
@@ -2580,6 +2583,7 @@ p.convite-prazo-curto {
 
 .feedback-lista svg {
   flex-shrink: 0;
+  accent-color: var(--color-primary);
   margin-top: 0.15rem;
 }
 
@@ -2833,6 +2837,7 @@ p.convite-prazo-curto {
 
 .answer-input button {
   flex-shrink: 0;
+  accent-color: var(--color-primary);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -2924,6 +2929,7 @@ p.convite-prazo-curto {
   height: 84px;
   border-radius: 50%;
   flex-shrink: 0;
+  accent-color: var(--color-primary);
   background: conic-gradient(var(--color-primary) var(--pct), var(--color-border) 0);
   display: flex;
   align-items: center;
@@ -4496,6 +4502,7 @@ p.convite-prazo-curto {
   height: 18px;
   flex-shrink: 0;
   accent-color: var(--color-primary);
+  accent-color: var(--color-primary);
   cursor: pointer;
 }
 
@@ -4758,4 +4765,105 @@ p.convite-prazo-curto {
   width: 18px;
   height: 18px;
   accent-color: var(--color-primary);
+}
+
+/* ---------------------------------------------- termos e privacidade (LGPD) */
+
+.documento-legal {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 0.5rem 0 3rem;
+  line-height: 1.65;
+}
+
+.documento-legal h1 {
+  margin-bottom: 0.25rem;
+}
+
+.documento-legal h2 {
+  margin: 2rem 0 0.5rem;
+  font-size: 1.15rem;
+}
+
+.documento-legal ul {
+  padding-left: 1.25rem;
+}
+
+.documento-legal li + li {
+  margin-top: 0.4rem;
+}
+
+.documento-legal-data {
+  color: var(--color-text-muted);
+  font-size: 0.9rem;
+}
+
+.documento-legal-rodape {
+  margin-top: 2.5rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--color-border);
+}
+
+.aceite-termos {
+  font-size: 0.9rem;
+}
+
+.auth-form .aceite-termos-label {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+  flex-direction: row;
+  font-weight: 400;
+  color: var(--color-text);
+}
+
+.aceite-termos-label input {
+  padding: 0;
+  width: 1.1rem;
+  height: 1.1rem;
+  margin-top: 0.15rem;
+  flex-shrink: 0;
+  accent-color: var(--color-primary);
+}
+
+.landing-rodape nav {
+  flex-wrap: wrap;
+}
+
+.aviso-termos-fundo {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  background: rgba(23, 25, 35, 0.55);
+}
+
+.aviso-termos {
+  max-width: 480px;
+  width: 100%;
+  padding: 1.75rem;
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-lg);
+  line-height: 1.55;
+}
+
+.aviso-termos h2 {
+  margin-top: 0;
+  outline: none;
+}
+
+.aviso-termos-nota {
+  color: var(--color-text-muted);
+  font-size: 0.9rem;
+}
+
+.aviso-termos-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 1.25rem;
 }

@@ -84,7 +84,7 @@ class InterviewFlowIntegrationTest {
         MvcResult registerResult = mockMvc.perform(post("/auth/register")
                 .contentType("application/json")
                 .content("""
-                    {"email": "%s", "senha": "123456", "nome": "Star", "cpf": "39053344705"}
+                    {"aceitouTermos": true, "email": "%s", "senha": "123456", "nome": "Star", "cpf": "39053344705"}
                     """.formatted(email)))
             .andExpect(status().isCreated())
             .andReturn();
@@ -148,7 +148,7 @@ class InterviewFlowIntegrationTest {
         MvcResult registerResult = mockMvc.perform(post("/auth/register")
                 .contentType("application/json")
                 .content("""
-                    {"email": "%s", "senha": "123456", "nome": "Integração", "cpf": "52998224725"}
+                    {"aceitouTermos": true, "email": "%s", "senha": "123456", "nome": "Integração", "cpf": "52998224725"}
                     """.formatted(email)))
             .andExpect(status().isCreated())
             .andReturn();
@@ -235,7 +235,7 @@ class InterviewFlowIntegrationTest {
         MvcResult registerResult = mockMvc.perform(post("/auth/register")
                 .contentType("application/json")
                 .content("""
-                    {"email": "%s", "senha": "123456", "nome": "Integração Report", "cpf": "11144477735"}
+                    {"aceitouTermos": true, "email": "%s", "senha": "123456", "nome": "Integração Report", "cpf": "11144477735"}
                     """.formatted(email)))
             .andExpect(status().isCreated())
             .andReturn();
@@ -309,7 +309,7 @@ class InterviewFlowIntegrationTest {
         MvcResult registerResult = mockMvc.perform(post("/auth/register")
                 .contentType("application/json")
                 .content("""
-                    {"email": "%s", "senha": "123456", "nome": "Recrutadora",
+                    {"aceitouTermos": true, "email": "%s", "senha": "123456", "nome": "Recrutadora",
                      "nomeEmpresa": "Acme", "cnpj": "11.222.333/0001-81", "tipo": "RECRUTADOR"}
                     """.formatted(email)))
             .andExpect(status().isCreated())
@@ -372,7 +372,7 @@ class InterviewFlowIntegrationTest {
         MvcResult aceiteResult = mockMvc.perform(post("/auth/team-invites/{token}/accept", tokenConvite)
                 .contentType("application/json")
                 .content("""
-                    {"nome": "Convidada", "senha": "123456"}
+                    {"aceitouTermos": true, "nome": "Convidada", "senha": "123456"}
                     """))
             .andExpect(status().isCreated())
             .andExpect(jsonPath("$.tipo").value("RECRUTADOR"))
@@ -443,7 +443,7 @@ class InterviewFlowIntegrationTest {
         MvcResult result = mockMvc.perform(post("/auth/register")
                 .contentType("application/json")
                 .content("""
-                    {"email": "%s", "senha": "123456", "nome": "Admin",
+                    {"aceitouTermos": true, "email": "%s", "senha": "123456", "nome": "Admin",
                      "nomeEmpresa": "%s", "tipo": "RECRUTADOR"}
                     """.formatted(email, nomeEmpresa)))
             .andExpect(status().isCreated())

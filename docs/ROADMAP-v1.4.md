@@ -191,3 +191,16 @@ Itens que dá para desenvolver sem LGPD e sem email, com o esforço estimado:
 - **Verificação:** back 370, front 415, build ok. Sem DSN, o build não baixa o Sentry (o pedaço só é pedido por `import()` dinâmico).
 
 **Publicado como v1.10.0 em 2026-12-07** (tag `v1.10.0`), com os itens 4 e 5. Sentry ligado no back e no front (o DSN do front ficou no código como reserva, porque a Vercel não entregava `VITE_SENTRY_DSN` ao build), erros 4xx do Spring fora do Sentry, e os dois monitores do UptimeRobot (`/health` e site) verdes.
+
+### Item 2: termos de uso e política de privacidade (LGPD), implementado em 2026-12-07
+
+**Decisões do usuário:** controlador identificado pelo nome completo (pessoa física); contato de privacidade no Gmail pessoal; aceite obrigatório no cadastro e aviso único para as contas antigas; "Baixar meus dados" (portabilidade) fica para depois, com o pedido feito por email.
+
+- **Banco (V17):** `users.termos_versao` e `users.termos_aceitos_em`. As contas antigas ficam com null, ou seja, com o aceite pendente.
+- **Versão:** `TermosDeUso.VERSAO_ATUAL` no back e `TERMOS_VERSAO` em `frontend/src/lib/legal.ts`, sempre iguais. Ao mudar o texto de forma relevante, troque as duas, e todo mundo aceita de novo.
+- **API:** `aceitouTermos` obrigatório (`@AssertTrue`) em `POST /auth/register` e `POST /auth/team-invites/{token}/accept`; `POST /account/termos` registra o aceite de quem já tinha conta (aceitar de novo não muda a data); `AccountResponse.termosPendentes`.
+- **Front:** páginas públicas `/termos` e `/privacidade` (`DocumentoLegal`), caixa `AceiteTermos` no cadastro e no convite de equipe (links em outra aba), `AvisoTermos` cobrindo a tela para quem tem o aceite pendente ("Li e aceito" ou "Sair"; não aparece em /termos, /privacidade e /conta), links no rodapé da página inicial. O navegador lembra o aceite (`termosAceitos:<versão>`) para não consultar o servidor a cada página.
+- **Base do chatbot:** seção "Termos de uso e privacidade" em `ajuda/geral.md`.
+- **Fora desta versão:** "Baixar meus dados" e o Email Routing do `contato@` (o contato é o Gmail por escolha do usuário).
+- **Verificação:** back 379 (5 pulados, Docker desligado: a V17 roda no Postgres só no CI), front 428, build ok. Cadastro e política conferidos em captura a 1280 px; o aviso das contas antigas não foi visto no navegador.
+- **Texto:** escrito a partir do que o código faz (dados, fornecedores, retenção). Não é parecer jurídico; vale uma revisão por advogado antes de crescer.

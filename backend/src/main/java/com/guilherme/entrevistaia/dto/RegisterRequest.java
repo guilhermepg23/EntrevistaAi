@@ -3,6 +3,7 @@ package com.guilherme.entrevistaia.dto;
 import com.guilherme.entrevistaia.entity.TipoConta;
 import com.guilherme.entrevistaia.validation.Cnpj;
 import com.guilherme.entrevistaia.validation.Cpf;
+import jakarta.validation.constraints.AssertTrue;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
@@ -37,5 +38,8 @@ public record RegisterRequest(
     // Token do link de teste de empresa (/teste/:token), quando o cadastro vem
     // de lá. Se o convite for para este mesmo email, a conta já nasce com o
     // email confirmado (o link chegou nele). Opcional.
-    String conviteTeste
+    String conviteTeste,
+    // Caixa "Li e aceito os Termos de uso e a Política de privacidade" (LGPD).
+    // Ausente conta como false, e o cadastro volta 400.
+    @AssertTrue(message = "é preciso aceitar os Termos de uso e a Política de privacidade") boolean aceitouTermos
 ) {}
