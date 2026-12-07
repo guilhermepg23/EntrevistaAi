@@ -1,7 +1,7 @@
 # Entrevix: simulador de entrevistas técnicas com IA
 
 [![CI](https://github.com/guilhermepg23/EntrevistaAi/actions/workflows/ci.yml/badge.svg)](https://github.com/guilhermepg23/EntrevistaAi/actions/workflows/ci.yml)
-&nbsp;·&nbsp; **Demo:** https://entrevista-ai-five.vercel.app
+&nbsp;·&nbsp; **Demo:** https://entrevix.com.br
 
 Projeto de portfólio: simulador de entrevistas técnicas adaptativo, usando IA para gerar
 perguntas, avaliar respostas e produzir um relatório final.
@@ -10,8 +10,9 @@ Desde a v1.1 há dois tipos de conta. O **candidato** treina entrevistas e faz o
 para os quais foi convidado. O **recrutador** trabalha em nome de uma empresa: monta testes,
 convida candidatos e vê os resultados (ver [Modo empresa](#modo-empresa-v11)).
 
-> **Cold start**: o backend roda no free tier do Render e hiberna após 15 min. A primeira
-> requisição depois disso leva ~1 min (o app mostra um aviso). Abra a demo um pouco antes.
+> **Cold start**: o backend roda no plano grátis do Render, que hiberna após 15 min sem
+> acesso. Um monitor do UptimeRobot o mantém acordado; se mesmo assim ele dormir, a primeira
+> requisição leva ~1 min (o app mostra um aviso).
 
 ## Estrutura
 
@@ -74,7 +75,7 @@ capturas em [`docs/`](docs/).
   configuráveis por env (`RATE_LIMIT_AUTH_PER_MINUTE`, `RATE_LIMIT_AI_PER_MINUTE`)
 - Health check próprio em `/health` (sem Actuator); controllers + DTOs REST documentados
   via Swagger/OpenAPI
-- Testes automatizados (`mvn test`, 222 testes, incluindo empresa, testes, convites e
+- Testes automatizados (`mvn test`, 372 testes, incluindo empresa, testes, convites e
   resultados): unitários (service, JWT, `CpfValidator`,
   `RateLimitFilter`, streaming e transcrição de áudio via MockRestServiceServer, mapeamento
   do JSON da IA, recuperação de senha, conta), controller (MockMvc — cobre todas as rotas,
@@ -92,9 +93,13 @@ capturas em [`docs/`](docs/).
   + histórico), chat da entrevista, relatório, relatório público, análise de currículo
   avulsa (`/curriculo`), esqueci/redefinir senha (`/esqueci-senha`, `/redefinir-senha`),
   conta (`/conta`), rotas protegidas
-- Páginas: `LoginPage`, `RegisterPage`, `ForgotPasswordPage`, `ResetPasswordPage`,
-  `HomePage`, `InterviewChat`/`InterviewChatPage`, `InterviewReportPage`, `PublicReportPage`,
-  `ResumeReviewPage`, `AccountPage`
+- Páginas em `frontend/src/pages`, uma por rota. Da v1.0: `LoginPage`, `RegisterPage`,
+  `ForgotPasswordPage`, `ResetPasswordPage`, `HomePage`, `InterviewChat`/`InterviewChatPage`,
+  `InterviewReportPage`, `PublicReportPage`, `ResumeReviewPage`, `AccountPage`. Depois:
+  `LandingPage`, `ConfirmarEmailPage`, `CandidateInvitesPage`, `AssessmentInvitePage`, as do
+  modo empresa (`RecruiterHomePage`, `AssessmentsPage`, `AssessmentFormPage`,
+  `AssessmentDetailPage`, `CandidateResultPage`, `ComparacaoCandidatosPage`, `TeamPage`,
+  `TeamInviteAcceptPage`, `CompanySettingsPage`) e `NaoEncontradoPage` (404)
 - Componentes visuais: `ChatBubble`, `AnswerInput`, `LoadingIndicator`, `FeedbackBadge`,
   `Layout` (menu de conta no nome do usuário), `ProtectedRoute`
 - Hooks: `useAuth` (sessão/token, `updateNome`), `useInterview` (máquina de estados do chat,
@@ -122,7 +127,7 @@ capturas em [`docs/`](docs/).
 - `ErrorBoundary` no topo da árvore: um erro de renderização vira tela amigável, não branca
 - Base da API em `api/config.ts`: `VITE_API_URL` (do `.env`) com fallback pro backend em
   produção, pra o deploy não quebrar se a env var não entrar no build
-- Testes automatizados (Vitest + Testing Library, `npm test`, 199 testes, incluindo as
+- Testes automatizados (Vitest + Testing Library, `npm test`, 415 testes, incluindo as
   telas do modo empresa):
   - **Client/hooks**: parsing do streaming SSE e sessão expirada (`interviewApi`), upload
     multipart da análise de currículo avulsa (`interviewApi.reviewResume`), `useAuth`
@@ -150,9 +155,8 @@ tipo no Spring Security: conta do tipo errado recebe 403 `ACCESS_DENIED_ACCOUNT_
 - **Empresa e equipe** (`/company/**`): cada recrutador pertence a uma empresa, com papel
   `ADMIN` ou `RECRUTADOR`; pode haver vários ADMINs, mas nunca nenhum. O ADMIN edita os
   dados da empresa (incluindo o texto "Sobre a empresa", mostrado ao candidato), convida
-  recrutadores (link de 2 a 7 dias, também enviado por email quando há SMTP), promove e
-  remove membros. O modo empresa tem identidade visual própria (paleta verde-petróleo,
-  header escuro).
+  recrutadores (link de 2 a 7 dias, também enviado por email), promove e remove membros.
+  O modo empresa tem identidade visual própria (paleta verde-petróleo, header escuro).
 - **Testes** (`/assessments/**`): título, stack, nível, número de perguntas, descrição da
   vaga e perguntas fixas opcionais, feitas antes das que a IA gera. O teste vale 3 meses a
   partir da criação (`ASSESSMENT_VALIDITY_MONTHS`) e não pode ser editado depois que alguém
@@ -315,10 +319,12 @@ Planos e decisões em [docs/ROADMAP-v1.4.md](docs/ROADMAP-v1.4.md) (itens 4 e 5)
 
 Publicado e validado ponta a ponta em produção:
 
-- **App**: https://entrevista-ai-five.vercel.app
-- **Análise de currículo** (tela avulsa, sem entrevista): https://entrevista-ai-five.vercel.app/curriculo
+- **App**: https://entrevix.com.br (o `www` redireciona para cá; a URL antiga da Vercel,
+  https://entrevista-ai-five.vercel.app, continua no ar)
+- **Análise de currículo** (tela avulsa, sem entrevista): https://entrevix.com.br/curriculo
 - **Backend**: Render (`render.yaml` blueprint — web service Docker), health em
-  `/health`. Free tier: hiberna após 15 min (cold start ~50s).
+  `/health`. No plano grátis, hiberna após 15 min sem acesso (cold start ~50 s); o
+  UptimeRobot evita isso (ver abaixo).
 - **Banco**: Supabase (Postgres free, sem data de validade — o Postgres free do Render
   expirava em ~30 dias e derrubava o backend). O schema é criado pelo Flyway
   (`backend/src/main/resources/db/migration`) no boot. No Render, preencher:
@@ -327,44 +333,60 @@ Publicado e validado ponta a ponta em produção:
     Render não alcança).
   - `DB_USERNAME`: `postgres.<ref-do-projeto>` (formato do usuário no pooler).
   - `DB_PASSWORD`: a senha do banco definida ao criar o projeto.
-- **Frontend**: Vercel (root directory `frontend`, `VITE_API_URL` apontando pro backend).
+- **Supabase acordado:** o Supabase grátis pausa depois de ~7 dias sem uso do banco. O
+  workflow `.github/workflows/keep-alive.yml` faz, duas vezes por semana, uma chamada que
+  consulta o banco. Se o banco pausar mesmo assim, use **Restore** no Supabase e confira se
+  o último deploy do Render subiu (ele falha com o banco pausado).
+- **Frontend**: Vercel (root directory `frontend`, `VITE_API_URL` apontando pro backend),
+  com o domínio `entrevix.com.br` no Cloudflare (registros DNS sem proxy, nuvem cinza).
   Push em `main` dispara build/deploy automático nas duas plataformas.
-- CORS liberado pra origem exata do frontend via `CORS_ALLOWED_ORIGINS` no Render.
-- **`FRONTEND_BASE_URL`** (obrigatória em produção): a URL da Vercel. O backend monta com
-  ela os links de convite de teste, convite de equipe e recuperação de senha; sem ela, os
-  links saem com `http://localhost:5173`.
+- **`CORS_ALLOWED_ORIGINS`** no Render: as origens exatas do front, separadas por vírgula
+  **sem espaço** (o domínio próprio e a URL da Vercel).
+- **`FRONTEND_BASE_URL`** (obrigatória em produção): `https://entrevix.com.br`. O backend
+  monta com ela os links de convite de teste, convite de equipe, confirmação de email e
+  recuperação de senha; sem ela, os links saem com `http://localhost:5173`.
 - **`ASSESSMENT_VALIDITY_MONTHS`** (opcional, padrão 3): validade dos testes de empresa.
-- **Email** (convites e recuperação de senha): sai pela **Brevo** (API por HTTPS), porque o
-  plano grátis do Render bloqueia as portas de SMTP. Setar no Render `BREVO_API_KEY` (Brevo
-  → SMTP & API → API Keys) e `MAIL_FROM` (um remetente verificado na Brevo; com domínio
-  próprio autenticado na Brevo, qualquer endereço do domínio). `MAIL_FROM_NAME` é opcional
-  (padrão "Entrevix"). Fora do Render dá para usar SMTP (`MAIL_HOST`, `MAIL_PORT`,
+- **Email** (convites, confirmação de email, recuperação de senha, avisos e lembretes): sai
+  pela **Brevo** (API por HTTPS), porque o plano grátis do Render bloqueia as portas de
+  SMTP. Setar no Render `BREVO_API_KEY` (Brevo → SMTP & API → API Keys, com permissão de
+  **envio** em "E-mails transacionais") e `MAIL_FROM` (hoje `nao-responda@entrevix.com.br`,
+  com o domínio autenticado na Brevo por DKIM). `MAIL_FROM_NAME` é opcional (padrão
+  "Entrevix"). Fora do Render dá para usar SMTP (`MAIL_HOST`, `MAIL_PORT`,
   `MAIL_USERNAME`, `MAIL_PASSWORD`). Sem nenhum dos dois, o backend sobe normalmente e só
   **loga** o link em vez de enviar; os convites seguem funcionando pelo link copiado na
   tela. O log de início mostra o canal escolhido: `[MAIL_CANAL] brevo`, `smtp` ou `nenhum`.
+- **`JOBS_TOKEN`**: o mesmo valor no Render e nos secrets do GitHub. O workflow
+  `.github/workflows/lembretes.yml` usa esse token para chamar `POST /jobs/lembretes` uma vez
+  por dia.
 - **Monitoramento de erros:** Sentry, ligado em produção (sem DSN, fica desligado).
   `SENTRY_DSN` no Render (projeto Spring Boot no Sentry) e `VITE_SENTRY_DSN` na Vercel
-  (projeto React; exige um novo deploy, porque entra no build). Vão só os erros 500, as
-  falhas da IA e de email, sem dados pessoais e com os tokens tirados das URLs.
+  (projeto React; exige um novo deploy, porque entra no build). Como a Vercel não chegou a
+  entregar essa variável ao build, o DSN do front também fica em
+  `frontend/src/lib/monitoramento.ts`, usado só em produção (um DSN de front é público por
+  natureza). Vão só os erros 500, as falhas da IA e de email, sem dados pessoais e com os
+  tokens tirados das URLs.
 - **Cold start e queda:** um monitor do UptimeRobot (grátis) chama `/health` a cada 5 min,
   o que mantém o Render acordado (750 h/mês cobrem um serviço 24 h) e avisa por email se o
-  backend cair. Um segundo monitor olha o site. O front também chama `/health` ao abrir.
+  backend cair. Um segundo monitor olha o site. O front também chama `/health` ao abrir. Um
+  alerta de 503 que some em 1 ou 2 min costuma ser só o Render acordando.
 
 ## Próximos passos
 
-A v1.10.0 está no ar, com o servidor acordado pelo UptimeRobot e o monitoramento de erros no Sentry. As próximas ideias, por bloco e em ordem de prioridade, estão em
+A v1.10.0 está no ar, com o servidor acordado pelo UptimeRobot e o monitoramento de erros
+no Sentry. As próximas ideias, por bloco e em ordem de prioridade, estão em
 [docs/ROADMAP-v1.4.md](docs/ROADMAP-v1.4.md).
 
 Pendências:
-1. **Domínio e contas:** `entrevix.com.br` registrado. Faltam o email do projeto, a
-   migração das contas (Render, Supabase, Vercel, GitHub e OpenAI) para ele e o app no
-   domínio.
-2. **Email em produção:** autenticar o domínio na Brevo e configurar `BREVO_API_KEY` e
-   `MAIL_FROM` no Render, para os convites e a recuperação de senha chegarem por email.
+1. **Contas do projeto:** criar o email do projeto no domínio (Email Routing do Cloudflare
+   para `contato@`) e migrar para ele as contas de Render, Supabase, Vercel, GitHub, OpenAI,
+   Brevo, Sentry e UptimeRobot.
+2. **Termos de uso e privacidade (LGPD).**
 3. **Verificação da empresa:** CNPJ obrigatório e consultado numa base pública, para
    ninguém se passar por uma empresa real (ver [docs/ROADMAP-v1.2.md](docs/ROADMAP-v1.2.md)).
 4. **Assinatura:** limitar ou cobrar os treinos (`origem=TREINO`) e escolher o provedor de
    pagamento.
+5. **Ideias guardadas:** login com Google, voz da OpenAI no lugar da voz do navegador e a
+   lista lateral da página inicial com "Ver todos".
 
 ## Como rodar tudo localmente (um comando)
 
