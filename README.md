@@ -315,6 +315,17 @@ Planos e decisões em [docs/ROADMAP-v1.4.md](docs/ROADMAP-v1.4.md) (item 3).
 
 Planos e decisões em [docs/ROADMAP-v1.4.md](docs/ROADMAP-v1.4.md) (itens 4 e 5).
 
+## v1.11: termos de uso e política de privacidade (LGPD)
+
+- **Documentos públicos:** `/termos` e `/privacidade`, escritos a partir do que o app faz
+  (dados usados, fornecedores, retenção, direitos do titular e revisão de avaliações da IA).
+- **Aceite obrigatório** no cadastro e no convite de equipe (`aceitouTermos`; sem ele, 400).
+- **Contas antigas:** aviso ao entrar, com "Li e aceito" ou "Sair" (`POST /account/termos`).
+- **Registro:** versão aceita e data (migration V17). Ao mudar o texto, trocar a versão em
+  `TermosDeUso.java` e em `frontend/src/lib/legal.ts` pede um novo aceite a todos.
+
+Planos e decisões em [docs/ROADMAP-v1.4.md](docs/ROADMAP-v1.4.md) (item 2).
+
 ## Deploy
 
 Publicado e validado ponta a ponta em produção:
@@ -372,21 +383,20 @@ Publicado e validado ponta a ponta em produção:
 
 ## Próximos passos
 
-A v1.10.0 está no ar, com o servidor acordado pelo UptimeRobot e o monitoramento de erros
-no Sentry. As próximas ideias, por bloco e em ordem de prioridade, estão em
+A v1.11.0 está no ar, com os termos de uso e a política de privacidade (LGPD). As próximas
+ideias, por bloco e em ordem de prioridade, estão em
 [docs/ROADMAP-v1.4.md](docs/ROADMAP-v1.4.md).
 
 Pendências:
 1. **Contas do projeto:** criar o email do projeto no domínio (Email Routing do Cloudflare
    para `contato@`) e migrar para ele as contas de Render, Supabase, Vercel, GitHub, OpenAI,
    Brevo, Sentry e UptimeRobot.
-2. **Termos de uso e privacidade (LGPD).**
-3. **Verificação da empresa:** CNPJ obrigatório e consultado numa base pública, para
+2. **Verificação da empresa:** CNPJ obrigatório e consultado numa base pública, para
    ninguém se passar por uma empresa real (ver [docs/ROADMAP-v1.2.md](docs/ROADMAP-v1.2.md)).
-4. **Assinatura:** limitar ou cobrar os treinos (`origem=TREINO`) e escolher o provedor de
+3. **Assinatura:** limitar ou cobrar os treinos (`origem=TREINO`) e escolher o provedor de
    pagamento.
-5. **Ideias guardadas:** login com Google, voz da OpenAI no lugar da voz do navegador e a
-   lista lateral da página inicial com "Ver todos".
+4. **Ideias guardadas:** "Baixar meus dados" (portabilidade), login com Google, voz da
+   OpenAI no lugar da voz do navegador e a lista lateral da página inicial com "Ver todos".
 
 ## Como rodar tudo localmente (um comando)
 

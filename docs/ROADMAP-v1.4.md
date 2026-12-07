@@ -204,3 +204,5 @@ Itens que dá para desenvolver sem LGPD e sem email, com o esforço estimado:
 - **Fora desta versão:** "Baixar meus dados" e o Email Routing do `contato@` (o contato é o Gmail por escolha do usuário).
 - **Verificação:** back 379 (5 pulados, Docker desligado: a V17 roda no Postgres só no CI), front 428, build ok. Cadastro e política conferidos em captura a 1280 px; o aviso das contas antigas não foi visto no navegador.
 - **Texto:** escrito a partir do que o código faz (dados, fornecedores, retenção). Não é parecer jurídico; vale uma revisão por advogado antes de crescer.
+
+**Publicado como v1.11.0 em 2026-12-07** (tag `v1.11.0`), com o item 2 (LGPD), testado pelo usuário em produção (aviso na conta antiga e aceite no cadastro novo). Junto, a correção do `package-lock` que deixava o CI do front vermelho desde a v1.10.0.
